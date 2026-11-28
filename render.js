@@ -1,0 +1,371 @@
+// ===== RENDER: cartoon heads (based on the five reference photos), bodies in Thai school uniform, arena =====
+const INK = '#2a1a14';
+
+// ---------- HEADS ----------
+// Each head is drawn facing right (+x) at origin with radius R.
+function faceBase(ctx, R, skin, rx = 0.92, ry = 1, jaw = 0) {
+  ctx.fillStyle = skin; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.ellipse(R * 0.05, 0, R * rx, R * ry, 0, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+  if (jaw) { // squarer / fuller jaw
+    ctx.beginPath(); ctx.ellipse(R * 0.12, R * 0.38, R * rx * 0.86, R * 0.55 * jaw, 0, 0, Math.PI); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(R * 0.12, R * 0.38, R * rx * 0.86, R * 0.55 * jaw, 0, 0.1, Math.PI - 0.1); ctx.stroke();
+  }
+}
+function ear(ctx, R, skin, size = 1, x = -0.32) {
+  ctx.fillStyle = skin; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.ellipse(R * x, R * 0.08, R * 0.17 * size, R * 0.24 * size, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(R * x, R * 0.08, R * 0.08 * size, -1, 1.5); ctx.stroke();
+}
+function nose(ctx, R, x = 0.82, y = 0.12) {
+  ctx.strokeStyle = INK; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(R * (x - 0.05), R * (y - 0.18)); ctx.quadraticCurveTo(R * (x + 0.1), R * (y + 0.05), R * (x - 0.06), R * (y + 0.08)); ctx.stroke();
+}
+function eyes(ctx, R, style, expr, y = -0.02, gap = 0.4, x0 = 0.18) {
+  const xs = [x0, x0 + gap];
+  ctx.strokeStyle = INK; ctx.fillStyle = INK; ctx.lineWidth = 2.4;
+  for (let i = 0; i < 2; i++) {
+    const ex = R * xs[i], ey = R * y, w = i === 0 ? 0.85 : 1;
+    if (expr === 'ko') {
+      const s = R * 0.1;
+      ctx.beginPath(); ctx.moveTo(ex - s, ey - s); ctx.lineTo(ex + s, ey + s); ctx.moveTo(ex + s, ey - s); ctx.lineTo(ex - s, ey + s); ctx.stroke();
+    } else if (expr === 'hurt') {
+      const s = R * 0.1;
+      ctx.beginPath(); ctx.moveTo(ex - s, ey - s * 0.8); ctx.lineTo(ex + s * 0.6, ey); ctx.lineTo(ex - s, ey + s * 0.8); ctx.stroke();
+    } else if (style === 'smile' || expr === 'happy') {
+      ctx.beginPath(); ctx.arc(ex, ey + R * 0.05, R * 0.11 * w, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+    } else if (style === 'lidded') {
+      ctx.beginPath(); ctx.ellipse(ex, ey, R * 0.1 * w, R * 0.065, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(ex - R * 0.13 * w, ey - R * 0.04); ctx.lineTo(ex + R * 0.12 * w, ey - R * 0.05); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(ex, ey, R * 0.11 * w, R * 0.09, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(ex + R * 0.03, ey, R * 0.065, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex + R * 0.05, ey - R * 0.03, R * 0.022, 0, 7); ctx.fill();
+    }
+  }
+}
+function brows(ctx, R, thick = 2.5, angry = false, y = -0.24, gap = 0.4, x0 = 0.18) {
+  ctx.strokeStyle = INK; ctx.lineWidth = thick; ctx.lineCap = 'round';
+  for (let i = 0; i < 2; i++) {
+    const ex = R * (x0 + gap * i), d = angry ? (i === 0 ? 0.07 : -0.07) * R : 0;
+    ctx.beginPath(); ctx.moveTo(ex - R * 0.13, R * y - d); ctx.lineTo(ex + R * 0.13, R * y + d); ctx.stroke();
+  }
+}
+function mouth(ctx, R, kind, expr, x = 0.42, y = 0.48) {
+  ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+  const mx = R * x, my = R * y;
+  if (expr === 'hurt' || expr === 'ko') {
+    ctx.fillStyle = '#5a1a1a'; ctx.beginPath(); ctx.ellipse(mx, my, R * 0.11, R * 0.13, 0, 0, 7); ctx.fill(); ctx.stroke(); return;
+  }
+  if (expr === 'shout') {
+    ctx.fillStyle = '#5a1a1a'; ctx.beginPath(); ctx.ellipse(mx, my, R * 0.18, R * 0.12, 0, 0, 7); ctx.fill(); ctx.stroke(); return;
+  }
+  if (kind === 'grin' || expr === 'happy') {
+    ctx.fillStyle = '#fff'; ctx.beginPath();
+    ctx.moveTo(mx - R * 0.3, my - R * 0.08); ctx.quadraticCurveTo(mx, my + R * 0.32, mx + R * 0.3, my - R * 0.1);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(mx - R * 0.26, my - R * 0.02); ctx.lineTo(mx + R * 0.26, my - R * 0.04); ctx.stroke();
+  } else if (kind === 'smirk') {
+    ctx.beginPath(); ctx.moveTo(mx - R * 0.24, my - R * 0.02); ctx.quadraticCurveTo(mx, my + R * 0.16, mx + R * 0.26, my - R * 0.08); ctx.stroke();
+  } else if (kind === 'flat') {
+    ctx.fillStyle = '#c97b6a';
+    ctx.beginPath(); ctx.ellipse(mx, my, R * 0.2, R * 0.06, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(mx - R * 0.2, my); ctx.lineTo(mx + R * 0.2, my); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.moveTo(mx - R * 0.15, my); ctx.lineTo(mx + R * 0.15, my - R * 0.01); ctx.stroke();
+  }
+}
+
+const HEADS = {
+  // 1. Mini Pi — thick messy black mop with spiky fringe, big bright grin
+  minipi(ctx, R, expr) {
+    const skin = '#f1c9a2';
+    // back hair volume
+    ctx.fillStyle = '#16120f';
+    ctx.beginPath(); ctx.ellipse(-R * 0.15, -R * 0.25, R * 0.95, R * 0.85, 0, 0, 7); ctx.fill();
+    faceBase(ctx, R, skin, 0.9, 1.0);
+    ear(ctx, R, skin, 1, -0.38);
+    ctx.fillStyle = '#16120f';
+    ctx.beginPath();
+    ctx.moveTo(-R * 0.95, R * 0.25);
+    ctx.quadraticCurveTo(-R * 1.15, -R * 0.9, -R * 0.1, -R * 1.12);
+    ctx.quadraticCurveTo(R * 0.85, -R * 1.1, R * 1.02, -R * 0.35);
+    ctx.lineTo(R * 0.82, -R * 0.42); ctx.lineTo(R * 0.72, -R * 0.2); ctx.lineTo(R * 0.55, -R * 0.4);
+    ctx.lineTo(R * 0.35, -R * 0.18); ctx.lineTo(R * 0.18, -R * 0.42); ctx.lineTo(0, -R * 0.25);
+    ctx.lineTo(-R * 0.15, -R * 0.45); ctx.lineTo(-R * 0.42, -R * 0.2); ctx.lineTo(-R * 0.6, R * 0.2);
+    ctx.closePath(); ctx.fill();
+    // tufts on top
+    ctx.beginPath(); ctx.moveTo(-R * 0.4, -R * 1.0); ctx.lineTo(-R * 0.25, -R * 1.32); ctx.lineTo(-R * 0.05, -R * 1.05); ctx.lineTo(R * 0.2, -R * 1.25); ctx.lineTo(R * 0.3, -R * 1.0); ctx.fill();
+    brows(ctx, R, 2, expr === 'angry', -0.2, 0.38, 0.2);
+    eyes(ctx, R, 'smile', expr, 0.0, 0.38, 0.2);
+    nose(ctx, R, 0.86, 0.18);
+    mouth(ctx, R, 'grin', expr, 0.45, 0.5);
+  },
+  // 2. Omelette Man — full round face, tall bushy untamed hair, calm stoic stare
+  omelette(ctx, R, expr) {
+    const skin = '#e3b089';
+    faceBase(ctx, R, skin, 1.0, 1.04, 1.1);
+    ear(ctx, R, skin, 1.05, -0.4);
+    ctx.fillStyle = '#17120f';
+    ctx.beginPath();
+    ctx.moveTo(-R * 0.98, R * 0.15);
+    ctx.lineTo(-R * 1.12, -R * 0.4); ctx.lineTo(-R * 0.98, -R * 0.62); ctx.lineTo(-R * 1.1, -R * 0.95);
+    ctx.lineTo(-R * 0.75, -R * 1.05); ctx.lineTo(-R * 0.7, -R * 1.4); ctx.lineTo(-R * 0.4, -R * 1.2);
+    ctx.lineTo(-R * 0.2, -R * 1.5); ctx.lineTo(0, -R * 1.22); ctx.lineTo(R * 0.25, -R * 1.45); ctx.lineTo(R * 0.4, -R * 1.18);
+    ctx.lineTo(R * 0.7, -R * 1.3); ctx.lineTo(R * 0.75, -R * 1.0); ctx.lineTo(R * 1.08, -R * 0.85);
+    ctx.lineTo(R * 0.95, -R * 0.5); ctx.lineTo(R * 1.02, -R * 0.38);
+    ctx.lineTo(R * 0.7, -R * 0.4); ctx.lineTo(R * 0.55, -R * 0.28); ctx.lineTo(R * 0.4, -R * 0.42);
+    ctx.lineTo(R * 0.1, -R * 0.32); ctx.lineTo(-R * 0.15, -R * 0.45); ctx.lineTo(-R * 0.55, -R * 0.2); ctx.lineTo(-R * 0.62, R * 0.15);
+    ctx.closePath(); ctx.fill();
+    brows(ctx, R, 3, expr === 'angry', -0.17, 0.42, 0.18);
+    eyes(ctx, R, 'normal', expr, 0.04, 0.42, 0.18);
+    // under-eye shading (tired look from the photo)
+    if (expr !== 'ko') { ctx.strokeStyle = 'rgba(120,70,50,.45)'; ctx.lineWidth = 1.6; for (const ex of [0.18, 0.6]) { ctx.beginPath(); ctx.arc(R * ex, R * 0.08, R * 0.11, 0.3, 2.8); ctx.stroke(); } }
+    nose(ctx, R, 0.9, 0.24);
+    mouth(ctx, R, 'flat', expr, 0.45, 0.58);
+  },
+  // 3. The Conductor — neat straight fringe, round wire glasses, composed expression
+  conductor(ctx, R, expr) {
+    const skin = '#e6b78f';
+    faceBase(ctx, R, skin, 0.86, 1.04);
+    ear(ctx, R, skin, 1.2, -0.35);
+    ctx.fillStyle = '#15110e';
+    ctx.beginPath();
+    ctx.moveTo(-R * 0.82, R * 0.12);
+    ctx.quadraticCurveTo(-R * 1.0, -R * 0.95, -R * 0.05, -R * 1.1);
+    ctx.quadraticCurveTo(R * 0.8, -R * 1.08, R * 0.93, -R * 0.38);
+    ctx.lineTo(R * 0.92, -R * 0.33); ctx.lineTo(-R * 0.05, -R * 0.38);
+    ctx.quadraticCurveTo(-R * 0.4, -R * 0.4, -R * 0.55, R * 0.12);
+    ctx.closePath(); ctx.fill();
+    // fine texture lines on fringe
+    ctx.strokeStyle = '#2d2620'; ctx.lineWidth = 1;
+    for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(R * (-0.1 + i * 0.17), -R * 0.95); ctx.lineTo(R * (-0.05 + i * 0.17), -R * 0.4); ctx.stroke(); }
+    brows(ctx, R, 2.2, expr === 'angry', -0.22, 0.42, 0.2);
+    eyes(ctx, R, 'normal', expr, 0.0, 0.42, 0.2);
+    // round wire glasses
+    ctx.strokeStyle = '#3b332e'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(R * 0.18, R * 0.0, R * 0.21, 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.arc(R * 0.64, R * 0.0, R * 0.21, 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(R * 0.39, -R * 0.04); ctx.lineTo(R * 0.43, -R * 0.04); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-R * 0.03, -R * 0.02); ctx.lineTo(-R * 0.3, -R * 0.02); ctx.stroke();
+    ctx.globalAlpha = 0.25; ctx.fillStyle = '#bfe3ff';
+    ctx.beginPath(); ctx.arc(R * 0.64, R * 0.0, R * 0.2, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    nose(ctx, R, 0.85, 0.2);
+    mouth(ctx, R, 'flat', expr, 0.42, 0.55);
+  },
+  // 4. Tuff Guy — buzz cut with fade, thick brows, light mustache, serious stare
+  tuff(ctx, R, expr) {
+    const skin = '#d7a074';
+    faceBase(ctx, R, skin, 1.0, 1.02, 1.15);
+    ear(ctx, R, skin, 1.15, -0.4);
+    // buzz cut cap
+    ctx.fillStyle = 'rgba(20,16,13,.92)';
+    ctx.beginPath();
+    ctx.moveTo(-R * 0.92, -R * 0.05);
+    ctx.quadraticCurveTo(-R * 0.95, -R * 1.05, R * 0.05, -R * 1.06);
+    ctx.quadraticCurveTo(R * 0.85, -R * 1.02, R * 0.95, -R * 0.45);
+    ctx.lineTo(R * 0.4, -R * 0.5); ctx.lineTo(-R * 0.3, -R * 0.45); ctx.lineTo(-R * 0.55, -R * 0.05);
+    ctx.closePath(); ctx.fill();
+    // fade on side
+    ctx.fillStyle = 'rgba(20,16,13,.35)';
+    ctx.beginPath(); ctx.moveTo(-R * 0.55, -R * 0.05); ctx.lineTo(-R * 0.3, -R * 0.45); ctx.lineTo(-R * 0.15, -R * 0.15); ctx.lineTo(-R * 0.4, R * 0.15); ctx.closePath(); ctx.fill();
+    brows(ctx, R, 4.2, expr !== 'happy', -0.2, 0.42, 0.2);
+    eyes(ctx, R, 'lidded', expr, 0.02, 0.42, 0.2);
+    nose(ctx, R, 0.9, 0.22);
+    // mustache
+    ctx.strokeStyle = 'rgba(30,20,15,.7)'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(R * 0.25, R * 0.42); ctx.quadraticCurveTo(R * 0.45, R * 0.36, R * 0.68, R * 0.42); ctx.stroke();
+    mouth(ctx, R, 'flat', expr, 0.45, 0.56);
+  },
+  // 5. Vintage Kung — swept-up quiff, short sides, warm tan skin, cheerful smile
+  kung(ctx, R, expr) {
+    const skin = '#c88b62';
+    faceBase(ctx, R, skin, 0.96, 1.0, 0.9);
+    ear(ctx, R, skin, 1.1, -0.38);
+    ctx.fillStyle = '#16110e';
+    // short sides
+    ctx.beginPath(); ctx.moveTo(-R * 0.9, R * 0.0); ctx.quadraticCurveTo(-R * 0.95, -R * 0.8, -R * 0.2, -R * 0.95); ctx.lineTo(-R * 0.1, -R * 0.55); ctx.lineTo(-R * 0.6, R * 0.05); ctx.closePath(); ctx.fill();
+    // big swept quiff
+    ctx.beginPath();
+    ctx.moveTo(-R * 0.6, -R * 0.7);
+    ctx.quadraticCurveTo(-R * 0.6, -R * 1.45, R * 0.35, -R * 1.42);
+    ctx.quadraticCurveTo(R * 1.1, -R * 1.3, R * 1.0, -R * 0.62);
+    ctx.quadraticCurveTo(R * 0.8, -R * 0.95, R * 0.45, -R * 0.62);
+    ctx.quadraticCurveTo(R * 0.1, -R * 0.78, -R * 0.2, -R * 0.55);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#3a2e26'; ctx.lineWidth = 1.4;
+    for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(-R * 0.3 + i * R * 0.25, -R * 0.75); ctx.quadraticCurveTo(R * 0.1 + i * R * 0.25, -R * 1.35, R * 0.55 + i * R * 0.12, -R * 1.25); ctx.stroke(); }
+    brows(ctx, R, 2.6, expr === 'angry', -0.2, 0.42, 0.2);
+    eyes(ctx, R, 'smile', expr, 0.0, 0.42, 0.2);
+    // cheeks
+    ctx.fillStyle = 'rgba(200,90,70,.25)'; ctx.beginPath(); ctx.arc(R * 0.62, R * 0.28, R * 0.14, 0, 7); ctx.fill();
+    nose(ctx, R, 0.9, 0.2);
+    mouth(ctx, R, 'grin', expr, 0.45, 0.48);
+  }
+};
+
+function drawHead(ctx, id, R, expr) { HEADS[id](ctx, R, expr); }
+
+// ---------- BODY ----------
+const SKEL = { hip: 64, torso: 48, neck: 7, ua: 25, fa: 24, th: 32, sh: 32 };
+function legAnglesIK(hx, hy, fx, fy, L1, L2) {
+  // returns [thighAngle, shinAngle] in our convention (0 = down, +90 = forward)
+  const dx = fx - hx, dy = fy - hy;
+  let d = Math.hypot(dx, dy); d = Math.min(d, L1 + L2 - 0.01);
+  const base = Math.atan2(dx, dy); // angle from down
+  const a = Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1));
+  const th = base + a; // knee bends forward
+  const kx = hx + Math.sin(th) * L1, ky = hy + Math.cos(th) * L1;
+  const sh = Math.atan2(fx - kx, fy - ky);
+  return [th / D2R, sh / D2R];
+}
+function limb(ctx, x, y, a1, a2, l1, l2, w, c1, c2, split = 0.55) {
+  const r1 = a1 * D2R, r2 = a2 * D2R;
+  const kx = x + Math.sin(r1) * l1, ky = y + Math.cos(r1) * l1;
+  const ex = kx + Math.sin(r2) * l2, ey = ky + Math.cos(r2) * l2;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  // outline pass
+  ctx.strokeStyle = INK; ctx.lineWidth = w + 4;
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(kx, ky); ctx.lineTo(ex, ey); ctx.stroke();
+  ctx.strokeStyle = c2; ctx.lineWidth = w;
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(kx, ky); ctx.lineTo(ex, ey); ctx.stroke();
+  if (c1) {
+    const sx = x + (kx - x) * split, sy = y + (ky - y) * split;
+    ctx.strokeStyle = c1; ctx.lineWidth = w + 3;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(sx, sy); ctx.stroke();
+  }
+  return { kx, ky, ex, ey };
+}
+
+const UNIFORM = { shirt: '#fbfbf8', shirtShade: '#dfe4ea', shorts: '#1f2a4d', sock: '#ffffff', shoe: '#151515', belt: '#3b2a1f', tag: '#1d3d8f' };
+
+function drawBody(ctx, ch, P, o = {}) {
+  // ctx is already translated to feet & flipped for facing. Units are pre-scale.
+  const s = ch.scale;
+  ctx.save(); ctx.scale(s, s);
+  const bw = ch.bw;
+  const hipY = -SKEL.hip + (P.hy || 0);
+  const lean = (P.lean || 0) * D2R;
+  const shx = Math.sin(lean) * SKEL.torso, shy = hipY - Math.cos(lean) * SKEL.torso;
+  const skin = ch.skin;
+  // Leg angles: IK when grounded, FK when airborne
+  let fl, bl;
+  if (P.ik > 0.5) {
+    fl = legAnglesIK(4, hipY, P.ffx, -P.ffy, SKEL.th, SKEL.sh);
+    bl = legAnglesIK(-4, hipY, P.bfx, -P.bfy, SKEL.th, SKEL.sh);
+  } else { fl = [P.fl1, P.fl2]; bl = [P.bl1, P.bl2]; }
+
+  const drawLeg = (x, a) => {
+    const r = limb(ctx, x, hipY, a[0], a[1], SKEL.th, SKEL.sh, 15, UNIFORM.shorts, skin, 0.62);
+    // sock + shoe
+    const ang = a[1] * D2R;
+    const sx = r.ex - Math.sin(ang) * 9, sy = r.ey - Math.cos(ang) * 9;
+    ctx.strokeStyle = UNIFORM.sock; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(r.ex, r.ey); ctx.stroke();
+    ctx.fillStyle = ch.shoe || UNIFORM.shoe; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(r.ex + 6, r.ey + 2, 12, 6, 0, 0, 7); ctx.fill(); ctx.stroke();
+  };
+  const drawArm = (front, a1, a2) => {
+    const ox = shx + (front ? 3 : -3), oy = shy + 4;
+    if (front && ch.id === 'minipi') return drawMechArm(ctx, ox, oy, a1, a2, P);
+    const r = limb(ctx, ox, oy, a1, a2, SKEL.ua, SKEL.fa, 11, UNIFORM.shirt, skin, 0.6);
+    // fist
+    ctx.fillStyle = skin; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    const fs = (P.fist && front) ? P.fist : 1;
+    ctx.beginPath(); ctx.arc(r.ex, r.ey, 7.5 * fs, 0, 7); ctx.fill(); ctx.stroke();
+    if (front && ch.id === 'conductor') drawBaton(ctx, r.ex, r.ey, a2, P.baton || 34);
+    if (front && fs > 1.2) { ctx.fillStyle = 'rgba(255,80,40,.35)'; ctx.beginPath(); ctx.arc(r.ex, r.ey, 7.5 * fs + 6, 0, 7); ctx.fill(); }
+    return r;
+  };
+  drawArm(false, P.ba1, P.ba2);
+  drawLeg(-4, bl);
+  // torso
+  ctx.save(); ctx.translate(0, hipY); ctx.rotate(lean);
+  const L = SKEL.torso, belly = ch.belly || 0;
+  ctx.fillStyle = UNIFORM.shirt; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-bw * 0.45, 4);
+  ctx.quadraticCurveTo(-bw * 0.6, -L * 0.5, -bw * 0.5, -L - 2);
+  ctx.quadraticCurveTo(0, -L - 9, bw * 0.5, -L - 2);
+  ctx.quadraticCurveTo(bw * (0.62 + belly), -L * 0.45, bw * 0.48, 4);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  // shading & details
+  ctx.fillStyle = UNIFORM.shirtShade; ctx.beginPath(); ctx.moveTo(-bw * 0.45, 4); ctx.quadraticCurveTo(-bw * 0.58, -L * 0.5, -bw * 0.48, -L); ctx.lineTo(-bw * 0.25, -L); ctx.quadraticCurveTo(-bw * 0.35, -L * 0.5, -bw * 0.25, 4); ctx.fill();
+  // collar
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-6, -L - 6); ctx.lineTo(4, -L + 6); ctx.lineTo(12, -L - 5); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // button placket
+  ctx.strokeStyle = '#c9ced6'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(bw * 0.22, -L + 6); ctx.lineTo(bw * 0.2, 2); ctx.stroke();
+  // embroidered name tag (navy thread) — Thai school uniform detail
+  ctx.strokeStyle = UNIFORM.tag; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bw * 0.02, -L * 0.62); ctx.lineTo(bw * 0.38, -L * 0.64); ctx.stroke();
+  ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(bw * 0.05, -L * 0.55); ctx.lineTo(bw * 0.3, -L * 0.56); ctx.stroke();
+  // belt
+  ctx.fillStyle = UNIFORM.belt; ctx.fillRect(-bw * 0.47, -3, bw * 0.95, 7);
+  ctx.fillStyle = '#d8c27a'; ctx.fillRect(bw * 0.12, -3, 7, 7);
+  // team stripe on sleeve-side (shoulder badge)
+  if (o.team !== undefined) { ctx.fillStyle = TEAM_COLORS[o.team]; ctx.beginPath(); ctx.arc(-bw * 0.2, -L + 8, 4, 0, 7); ctx.fill(); }
+  ctx.restore();
+  // shorts hip block
+  ctx.fillStyle = UNIFORM.shorts; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(-bw * 0.46, hipY + 2); ctx.lineTo(bw * 0.48, hipY + 2); ctx.lineTo(bw * 0.42, hipY + 16); ctx.lineTo(-bw * 0.42, hipY + 16); ctx.closePath(); ctx.fill(); ctx.stroke();
+  drawLeg(4, fl);
+  // head
+  const R = ch.headR;
+  const hx = shx + Math.sin(lean) * (SKEL.neck + R * 0.9), hy = shy - Math.cos(lean) * (SKEL.neck + R * 0.9);
+  ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(shx, shy); ctx.lineTo(hx, hy + R * 0.5); ctx.stroke();
+  ctx.strokeStyle = skin; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(shx, shy); ctx.lineTo(hx, hy + R * 0.5); ctx.stroke();
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(((P.head || 0) + (P.lean || 0) * 0.4) * D2R);
+  drawHead(ctx, ch.id, R, o.expr || 'normal');
+  ctx.restore();
+  const hand = drawArm(true, P.fa1, P.fa2);
+  ctx.restore();
+  return { hx: hx * s, hy: hy * s, hand: hand ? { x: hand.ex * s, y: hand.ey * s } : null };
+}
+
+function drawMechArm(ctx, x, y, a1, a2, P) {
+  const sc = P.mechScale || 1, ext = P.mechExt || 0;
+  const l1 = SKEL.ua, l2 = SKEL.fa + ext;
+  const r1 = a1 * D2R, r2 = a2 * D2R;
+  const kx = x + Math.sin(r1) * l1, ky = y + Math.cos(r1) * l1;
+  const ex = kx + Math.sin(r2) * l2, ey = ky + Math.cos(r2) * l2;
+  ctx.lineCap = 'round';
+  // sleeve
+  ctx.strokeStyle = INK; ctx.lineWidth = 17; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (kx - x) * 0.5, y + (ky - y) * 0.5); ctx.stroke();
+  ctx.strokeStyle = UNIFORM.shirt; ctx.lineWidth = 13; ctx.stroke();
+  // metal upper
+  ctx.strokeStyle = INK; ctx.lineWidth = 13 * Math.sqrt(sc) + 4; ctx.beginPath(); ctx.moveTo(x + (kx - x) * 0.5, y + (ky - y) * 0.5); ctx.lineTo(kx, ky); ctx.stroke();
+  ctx.strokeStyle = '#8d99a6'; ctx.lineWidth = 13 * Math.sqrt(sc); ctx.stroke();
+  // telescoping forearm segments
+  const segs = Math.max(1, Math.round(l2 / 24));
+  for (let i = 0; i < segs; i++) {
+    const t0 = i / segs, t1 = (i + 1) / segs, w = (12 - i * 0.4) * sc;
+    ctx.strokeStyle = INK; ctx.lineWidth = w + 4;
+    ctx.beginPath(); ctx.moveTo(kx + (ex - kx) * t0, ky + (ey - ky) * t0); ctx.lineTo(kx + (ex - kx) * t1, ky + (ey - ky) * t1); ctx.stroke();
+    ctx.strokeStyle = i % 2 ? '#a9b4c0' : '#7c8794'; ctx.lineWidth = w; ctx.stroke();
+  }
+  // elbow joint with glow
+  ctx.fillStyle = '#3cf0ff'; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(kx, ky, 5 * Math.sqrt(sc), 0, 7); ctx.fill(); ctx.stroke();
+  // claw hand
+  const cs = 10 * sc;
+  ctx.save(); ctx.translate(ex, ey); ctx.rotate(-r2 + Math.PI / 2);
+  ctx.fillStyle = '#5f6b78'; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0, 0, cs * 0.75, 0, 7); ctx.fill(); ctx.stroke();
+  const open = P.clawOpen || 0.3;
+  for (const d of [-1, 1]) {
+    ctx.beginPath(); ctx.moveTo(cs * 0.3, d * cs * 0.3); ctx.lineTo(cs * 1.3, d * cs * (0.3 + open)); ctx.lineTo(cs * 1.6, d * cs * 0.1); ctx.stroke();
+  }
+  ctx.fillStyle = '#3cf0ff'; ctx.beginPath(); ctx.arc(0, 0, cs * 0.25, 0, 7); ctx.fill();
+  ctx.restore();
+  return { ex, ey, kx, ky };
+}
+function drawBaton(ctx, x, y, ang, len) {
+  const r = ang * D2R + (len > 60 ? 0 : 0.35);
+  const ex = x + Math.sin(r) * len, ey = y + Math.cos(r) * len;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
+  ctx.strokeStyle = '#fffdf5'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.strokeStyle = '#6b3b1f'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.sin(r) * 9, y + Math.cos(r) * 9); ctx.stroke();
+  if (len > 60) { ctx.fillStyle = 'rgba(255,240,150,.8)'; ctx.beginPath(); ctx.arc(ex, ey, 6, 0, 7); ctx.fill(); }
+}
+
+// Arenas live in arenas.js

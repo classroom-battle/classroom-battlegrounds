@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a1030">
+<title>Classroom Battlegrounds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Mitr:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: loud, playful school-yard tournament — a game, not a document.
+IDEA: the classroom itself is the arena; menus are chunky sticker-like school badges.
+PICTURE: the live canvas classroom with cartoon fighters fills the screen; menus float over it.
+COLOUR and TYPE: deep night-purple ground, school-gold accent, team blue/red; Baloo 2 throughout.
+LAYOUT: full-screen canvas, centred menu cards, touch controls hugging the bottom corners.
+*/
+:root{--bg:#1a1030;--ink:#fff;--gold:#ffd23f;--blue:#2f8cff;--red:#ff4d5e;--card:#2a1d4e;--card2:#35265f;--B:clamp(52px,15vmin,84px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 "Baloo 2",system-ui,sans-serif;overflow:hidden;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
+canvas#game{position:fixed;inset:0;display:block}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));overflow:auto;touch-action:pan-y;z-index:10}
+.screen.on{display:flex}
+.panel{width:min(100%,1100px);max-height:100%;margin:auto}
+h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance}
+.logo{font-weight:800;font-size:clamp(38px,8vmin,84px);letter-spacing:.5px;text-align:center;color:var(--gold);
+  text-shadow:0 5px 0 #b8860b,0 9px 0 #1a1030,0 0 30px rgba(255,210,63,.35);transform:rotate(-2deg)}
+.logo small{display:block;color:#fff;font-size:.42em;text-shadow:0 3px 0 #1a1030;letter-spacing:3px}
+.sub{text-align:center;opacity:.85;margin:8px 0 18px}
+.menu{display:grid;gap:12px;width:min(100%,380px);margin:18px auto 0}
+.btn{background:var(--card2);border-radius:16px;padding:12px 18px;font-weight:800;font-size:20px;box-shadow:0 5px 0 #120a24;transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #120a24}
+.btn.gold{background:var(--gold);color:#1a1030;box-shadow:0 5px 0 #a87d00}
+.btn.blue{background:var(--blue);box-shadow:0 5px 0 #13529e}
+.btn.ghost{background:transparent;box-shadow:none;border:2px solid rgba(255,255,255,.25)}
+.btn[disabled]{opacity:.45}
+.btn small{display:block;font-size:13px;font-weight:600;opacity:.85}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.card{background:var(--card);border-radius:20px;padding:clamp(14px,2.4vmin,24px);box-shadow:0 8px 0 #120a24}
+.title{font-size:clamp(26px,5vmin,40px);font-weight:800;color:var(--gold)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:14px 0}
+.mode{background:var(--card2);border-radius:18px;padding:16px;text-align:left;box-shadow:0 5px 0 #120a24;border:3px solid transparent}
+.mode.sel{border-color:var(--gold)}
+.mode b{font-size:24px;display:block}
+.seg{display:inline-flex;background:#120a24;border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{padding:8px 14px;border-radius:10px;font-weight:800;min-height:44px}
+.seg button.sel{background:var(--gold);color:#1a1030}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:700;min-height:44px}
+.toggle input{width:24px;height:24px;accent-color:var(--gold)}
+/* character select */
+.sel-wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;align-items:start}
+.roster{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pc{background:var(--card2);border-radius:14px;padding:6px 4px 8px;text-align:center;border:3px solid transparent;box-shadow:0 4px 0 #120a24;position:relative}
+.pc canvas{width:100%;aspect-ratio:1;display:block}
+.pc span{font-weight:800;font-size:clamp(11px,1.8vmin,15px);display:block;line-height:1.1;margin-top:2px}
+.pc.sel{border-color:var(--gold)}
+.pc .badge{position:absolute;top:4px;left:4px;font-size:11px;font-weight:800;border-radius:8px;padding:0 6px}
+.preview{position:relative;background:linear-gradient(#3d2f6e,#2a1d4e);border-radius:16px;height:clamp(150px,30vmin,260px);margin-top:10px;overflow:hidden}
+.preview canvas{position:absolute;inset:0;width:100%;height:100%}
+.preview .mv{position:absolute;left:10px;bottom:8px;font-weight:800;font-size:14px;background:rgba(0,0,0,.35);padding:2px 10px;border-radius:10px}
+.info h2{font-size:clamp(24px,4.4vmin,36px)}
+.role{color:var(--gold);font-weight:700}
+.stats{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;margin:8px 0;font-size:14px;font-weight:700}
+.bar{height:10px;background:#120a24;border-radius:6px;align-self:center;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px}
+.skills{display:grid;gap:6px;max-height:min(42vh,330px);overflow:auto;padding-right:4px;touch-action:pan-y}
+.sk{background:var(--card2);border-radius:12px;padding:8px 10px;font-size:14px}
+.sk b{font-size:15px}.sk em{float:right;font-style:normal;color:var(--gold);font-weight:800}
+.combo{font-size:13px;opacity:.9}
+.arenas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.ar{background:var(--card2);border-radius:16px;padding:8px 8px 12px;text-align:left;border:4px solid transparent;box-shadow:0 5px 0 #120a24;position:relative}
+.ar canvas{width:100%;aspect-ratio:16/9;display:block;border-radius:10px;background:#120a24}
+.ar b{display:block;font-size:clamp(17px,2.6vmin,22px);margin-top:6px;line-height:1.1}
+.ar i{font-style:normal;color:var(--gold);font-weight:700;font-size:14px}
+.ar p{margin:4px 0 0;font-size:14px;opacity:.88;line-height:1.3}
+.ar.sel{border-color:var(--gold);transform:translateY(-2px)}
+.ar.sel::after{content:'✓ Selected';position:absolute;top:14px;right:14px;background:var(--gold);color:#1a1030;font-weight:800;font-size:13px;padding:2px 10px;border-radius:10px}
+@media (max-height:520px){.ar p{display:none}.arenas{gap:8px;margin-top:6px}.ar{padding:6px 6px 8px}.ar b{font-size:16px}#scr-arena .title{font-size:24px}}
+@media (max-width:700px){.arenas{grid-template-columns:minmax(0,1fr)}.ar{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:10px;align-items:center}.ar b{margin-top:0}}
+.step{font-size:clamp(18px,3.4vmin,26px);font-weight:800}
+.step .dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+@media (max-width:760px),(max-height:520px){
+  .sel-wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .skills{max-height:38vh}
+}
+@media (max-width:560px) and (orientation:portrait){.sel-wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* online */
+.onl{display:grid;gap:12px}
+.joinrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.joinrow input{font:800 28px "Baloo 2",system-ui;letter-spacing:.3em;text-transform:uppercase;text-align:center;border-radius:14px;border:3px solid rgba(255,255,255,.25);background:#120a24;color:#fff;padding:6px 10px;min-height:56px}
+.joinrow input:focus{outline:none;border-color:var(--gold)}
+.netstatus{min-height:1.4em;margin:10px 0 0;font-weight:700}
+.netstatus.err{color:#ff9a9a}.netstatus.ok{color:#9effc4}
+.lobbyhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.roomcode{font:800 clamp(44px,9vmin,72px)/1 "Baloo 2",system-ui;letter-spacing:.18em;color:var(--gold)}
+.lobbymeta{font-weight:700;opacity:.9;text-align:right}
+.lobbyopts{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0}
+.lbl{font-weight:800;margin-bottom:4px}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.slot{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;background:var(--card2);border-radius:14px;padding:8px 10px;border-left:6px solid var(--blue)}
+.slot.t1{border-left-color:var(--red)}
+.slot canvas{width:56px;height:56px}
+.slot b{display:block;font-size:17px;line-height:1.15}.slot span{font-size:14px;opacity:.85}
+.slot.open{opacity:.6}
+.slot .you{background:var(--gold);color:#1a1030;border-radius:8px;padding:0 6px;font-size:12px;font-weight:800;margin-left:6px}
+#scr-lobby .seg button:not(.sel){background:transparent}
+.picker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.picker button{background:var(--card2);border-radius:12px;padding:4px;border:3px solid transparent;font-weight:800;font-size:12px;line-height:1.1}
+.picker button.sel{border-color:var(--gold)}
+.picker canvas{width:100%;aspect-ratio:1;display:block}
+@media (max-width:600px){.slots{grid-template-columns:minmax(0,1fr)}}
+/* HUD overlay */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5;display:none}
+#hud.on{display:block}
+#pauseBtn{position:absolute;top:66px;left:calc(50% - 28px);pointer-events:auto;width:56px;height:32px;border-radius:10px;background:rgba(20,14,40,.85);display:flex;align-items:center;justify-content:center;padding:0}
+#pauseBtn svg{width:14px;height:14px;display:block}
+#touch{position:absolute;inset:0;display:none}
+#touch.on{display:block}
+#stickZone{position:absolute;left:0;bottom:0;width:45%;height:72%;pointer-events:auto;touch-action:none}
+#stick{position:absolute;width:calc(var(--B)*1.9);height:calc(var(--B)*1.9);border-radius:50%;background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.35);transform:translate(-50%,-50%);display:none}
+#stick i{position:absolute;left:50%;top:50%;width:calc(var(--B)*.85);height:calc(var(--B)*.85);margin:calc(var(--B)*-.425);border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+#stickHint{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:calc(var(--B)*1.9);height:calc(var(--B)*1.9);border-radius:50%;border:3px dashed rgba(255,255,255,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--B)*.05);opacity:.85;text-align:center;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+#stickHint b{font-weight:800;font-size:calc(var(--B)*.2);letter-spacing:.04em}#stickHint span{font-weight:600;font-size:calc(var(--B)*.16)}
+.tb{position:absolute;box-sizing:border-box;width:var(--B);height:var(--B);border-radius:50%;pointer-events:auto;touch-action:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--B)*.04);padding:0 calc(var(--B)*.09);
+  font-weight:800;font-size:calc(var(--B)*.19);line-height:1;text-align:center;color:#fff;background:rgba(40,28,80,.72);border:3px solid rgba(255,255,255,.5);box-shadow:0 4px 0 rgba(0,0,0,.35);overflow:hidden}
+/* labels are optically centred: trim the font's extra ascent/descent space where supported (Safari 18.2+, Chrome 133+) */
+.tb span,.tb .cdn{position:relative;z-index:2;display:block;max-width:100%;text-shadow:0 2px 0 rgba(0,0,0,.5);text-box:trim-both cap alphabetic;overflow-wrap:anywhere}
+.tb .cdv{position:absolute;inset:0;z-index:1;background:conic-gradient(rgba(0,0,0,.72) calc(var(--p,0)*1%),transparent 0)}
+.tb .cdn{font-size:calc(var(--B)*.2);color:var(--gold)}
+.tb .cdn:empty{display:none}
+.tb.down{transform:scale(.92);background:rgba(255,255,255,.35)}
+.tb.off{opacity:.6}
+.tb.punch{width:calc(var(--B)*1.35);height:calc(var(--B)*1.35);font-size:calc(var(--B)*.24);background:rgba(255,77,94,.75)}
+.tb.jump{background:rgba(47,140,255,.7)}
+.tb.dodge{background:rgba(125,249,255,.35)}
+/* BLOCK: steel-blue shield button; the ring around it is the Guard Meter (red while guard is broken) */
+.tb.block{background:radial-gradient(circle at 50% 35%,rgba(120,170,230,.85),rgba(40,70,130,.85));border-color:#bfe6ff;letter-spacing:.02em}
+.tb.block .gv{position:absolute;inset:-1px;border-radius:50%;z-index:1;pointer-events:none;
+  background:conic-gradient(#7df9ff calc(var(--g,100)*1%),rgba(255,255,255,.14) 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px))}
+.tb.block.down{background:radial-gradient(circle at 50% 35%,rgba(180,225,255,.95),rgba(70,120,200,.9));box-shadow:0 0 0 4px rgba(125,249,255,.45),0 2px 0 rgba(0,0,0,.35)}
+.tb.block.locked{border-color:#ff7b54;opacity:.75}
+.tb.block.locked .gv{background:conic-gradient(#ff7b54 calc(var(--g,0)*1%),rgba(255,255,255,.12) 0)}
+#perf{position:fixed;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + clamp(58px,10vmin,96px));transform:translateX(-50%);z-index:40;margin:0;padding:6px 10px;border-radius:10px;background:rgba(10,6,24,.82);color:#9effc4;font:600 12px/1.35 ui-monospace,Menlo,monospace;pointer-events:none;white-space:pre;display:none}
+#rotate{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:22px;font-weight:800}
+.results{display:grid;gap:8px;margin:14px 0}
+.rr{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--card2);border-radius:12px;padding:8px 12px;font-weight:700}
+.rr canvas{width:44px;height:44px}
+.rr .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;font-size:15px}
+.keys div{background:var(--card2);border-radius:12px;padding:10px 12px}
+kbd{background:#120a24;border-radius:6px;padding:1px 7px;font:700 13px "Baloo 2",monospace;border-bottom:2px solid #000}
+.note{font-size:14px;opacity:.85}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud">
+  <button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" rx="1.2" fill="#fff"/><rect x="8.5" y="1" width="3.5" height="12" rx="1.2" fill="#fff"/></svg></button>
+  <div id="touch">
+    <div id="stickZone"></div>
+    <div id="stickHint"><b>MOVE</b><span>drag</span></div>
+    <div id="stick"><i></i></div>
+  </div>
+</div>
+
+<!-- MAIN MENU -->
+<section class="screen on" id="scr-main">
+  <div class="panel">
+    <h1 class="logo">CLASSROOM<br>BATTLEGROUNDS<small>2D PHYSICS FIGHTING ARENA</small></h1>
+    <p class="sub">Five classmates. Fifteen ridiculous skills. One classroom.</p>
+    <div class="menu">
+      <button class="btn gold" data-go="arena-play">Play <small>1v1 · 2v2 · 3 arenas</small></button>
+      <button class="btn" data-go="roster">Character Selection</button>
+      <button class="btn" data-go="practice">Practice <small>vs bots or a training dummy</small></button>
+      <div class="row" style="flex-wrap:nowrap">
+        <button class="btn" style="flex:1" data-go="settings">Settings</button>
+        <button class="btn" style="flex:1" data-go="howto">How to Play</button>
+      </div>
+      <button class="btn blue" data-go="online">Online <small>play with friends on other devices</small></button>
+    </div>
+  </div>
+</section>
+
+<!-- ARENA SELECT -->
+<section class="screen" id="scr-arena">
+  <div class="panel card" style="max-width:1060px">
+    <h2 class="title">Choose an arena</h2>
+    <div class="arenas" id="arenaList"></div>
+    <div class="row" style="margin-top:14px;justify-content:space-between">
+      <button class="btn ghost" id="arenaBack">Back</button>
+      <button class="btn gold" id="arenaNext">Next</button>
+    </div>
+  </div>
+</section>
+
+<!-- MODE SELECT -->
+<section class="screen" id="scr-mode">
+  <div class="panel card" style="max-width:820px">
+    <h2 class="title">Choose a mode</h2>
+    <div class="modes">
+      <button class="mode sel" data-mode="1v1"><b>1 VS 1</b>You against one opponent. First knockout wins. 99-second timer.</button>
+      <button class="mode" data-mode="2v2"><b>2 VS 2</b>You and a bot teammate against two opponents. Blue team vs red team.</button>
+    </div>
+    <div class="row" style="justify-content:space-between">
+      <div><div style="font-weight:800;margin-bottom:4px">Bot difficulty</div>
+        <div class="seg" id="diffSeg"><button data-d="easy">Easy</button><button data-d="normal" class="sel">Normal</button><button data-d="hard">Hard</button></div></div>
+      <label class="toggle" id="lp2wrap"><input type="checkbox" id="local2p"> Local 2-player (shared keyboard)</label>
+    </div>
+    <div class="row" style="margin-top:16px;justify-content:space-between">
+      <button class="btn ghost" data-go="arena">Back</button>
+      <button class="btn gold" id="modeNext">Choose fighters</button>
+    </div>
+  </div>
+</section>
+
+<!-- CHARACTER SELECT -->
+<section class="screen" id="scr-select">
+  <div class="panel card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <div class="step" id="selStep"></div>
+      <div class="row" id="practiceOpts" style="display:none"><span style="font-weight:800">Opponent:</span>
+        <div class="seg" id="pdiffSeg"><button data-d="dummy" class="sel">Dummy</button><button data-d="easy">Easy</button><button data-d="normal">Normal</button><button data-d="hard">Hard</button></div></div>
+    </div>
+    <div class="sel-wrap">
+      <div>
+        <div class="roster" id="roster"></div>
+        <div class="preview"><canvas id="prevCanvas"></canvas><div class="mv" id="prevLabel"></div></div>
+      </div>
+      <div class="info" id="charInfo"></div>
+    </div>
+    <div class="row" style="margin-top:12px;justify-content:space-between">
+      <button class="btn ghost" id="selBack">Back</button>
+      <div class="row"><button class="btn" id="selRandom">Random</button><button class="btn gold" id="selOk">Select</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="screen" id="scr-settings">
+  <div class="panel card" style="max-width:560px">
+    <h2 class="title">Settings</h2>
+    <div style="display:grid;gap:6px;margin:12px 0">
+      <label class="toggle"><input type="checkbox" id="setSound"> Sound effects</label>
+      <label class="toggle">Volume <input type="range" id="setVol" min="0" max="1" step="0.05" style="flex:1;height:30px;accent-color:var(--gold)"></label>
+      <label class="toggle"><input type="checkbox" id="setShake"> Screen shake</label>
+      <label class="toggle"><input type="checkbox" id="setDmg"> Damage numbers</label>
+      <label class="toggle"><input type="checkbox" id="setHit"> Show hitboxes &amp; hurtboxes (debug)</label>
+      <label class="toggle"><input type="checkbox" id="setPerf"> Performance monitor (FPS, frame time, entities) — key: <kbd>`</kbd></label>
+      <div class="toggle">Touch controls
+        <div class="seg" id="touchSeg"><button data-t="auto" class="sel">Auto</button><button data-t="on">On</button><button data-t="off">Off</button></div></div>
+    </div>
+    <button class="btn gold" data-go="main">Done</button>
+  </div>
+</section>
+
+<!-- HOW TO PLAY -->
+<section class="screen" id="scr-howto">
+  <div class="panel card" style="max-width:900px">
+    <h2 class="title">How to play</h2>
+    <div class="keys" style="margin:12px 0">
+      <div><b>Touch</b><br>Drag anywhere on the left to move — push far to run.<br>Right side: Punch, Jump, Dodge, Block (its ring is your Guard Meter) and three skill buttons with live cooldowns.</div>
+      <div><b>Keyboard — Player 1</b><br><kbd>A</kbd><kbd>D</kbd> move (double-tap to run) · <kbd>W</kbd>/<kbd>Space</kbd>/<kbd>↑</kbd> jump (press again in the air to double-jump) · hold <kbd>S</kbd> block<br><kbd>J</kbd> punch · <kbd>K</kbd> skill 1 · <kbd>L</kbd> skill 2 · <kbd>I</kbd> skill 3 · <kbd>Shift</kbd>/<kbd>U</kbd> dodge · <kbd>`</kbd> performance monitor</div>
+      <div><b>Keyboard — Player 2</b><br><kbd>←</kbd><kbd>→</kbd> move · <kbd>↑</kbd> jump · <kbd>↓</kbd> block<br><kbd>,</kbd> punch · <kbd>.</kbd> skill 1 · <kbd>/</kbd> skill 2 · <kbd>;</kbd> skill 3 · <kbd>Right Shift</kbd> dodge (numpad 1/2/3/5/0 also work)</div>
+      <div><b>Combos</b><br>Tap Punch repeatedly for a 3–4 hit string. When a hit connects you can cancel into the skills listed on each character's card. Damage and stun shrink as a combo grows.</div>
+      <div><b>Block</b><br>Hold BLOCK (or down / <kbd>S</kbd>). Only blocks attacks from the side you face — you don't turn automatically, so watch for enemies getting behind you. Blocking cuts damage (punches −70%, skills & projectiles −60%, heavy and multi-hit −50%) but drains your Guard Meter; at zero your guard breaks and you're stunned. Grabs and Heavy Punch break through.</div><div><b>Dodge</b><br>A long dash with a short burst of invincibility, on a 3-second cooldown. <b>Breakout:</b> after 3 hits in a combo, press Dodge to escape (if it's ready).</div>
+      <div><b>Limits</b><br>No infinites: after 11 hits or 42 damage the victim is knocked down and gets up invincible. Landing from a launch also ends the juggle.</div>
+    </div>
+    <button class="btn gold" data-go="main">Got it</button>
+  </div>
+</section>
+
+<!-- ONLINE: create / join -->
+<section class="screen" id="scr-online">
+  <div class="panel card" style="max-width:640px">
+    <h2 class="title">Play online</h2>
+    <p class="note" style="margin:6px 0 14px">Play with friends on other phones, iPads or PCs. One person creates a room and shares the 4-letter code.</p>
+    <div class="onl">
+      <button class="btn gold" id="netCreate">Create room <small>you host the match</small></button>
+      <div class="joinrow">
+        <input id="netCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Room code">
+        <button class="btn blue" id="netJoin">Join</button>
+      </div>
+    </div>
+    <p class="netstatus" id="netStatus" role="status"></p>
+    <button class="btn ghost" data-go="main" style="margin-top:6px">Back</button>
+  </div>
+</section>
+
+<!-- ONLINE: lobby -->
+<section class="screen" id="scr-lobby">
+  <div class="panel card" style="max-width:860px">
+    <div class="lobbyhead">
+      <div><div class="note">Room code</div><div class="roomcode" id="lobCode">----</div></div>
+      <div class="lobbymeta" id="lobMeta"></div>
+    </div>
+    <div class="lobbyopts" id="lobHostOpts">
+      <div><div class="lbl">Mode</div><div class="seg" id="lobMode"><button data-m="1v1">1 VS 1</button><button data-m="2v2">2 VS 2</button></div></div>
+      <div><div class="lbl">Arena</div><div class="seg" id="lobArena"></div></div>
+    </div>
+    <div class="slots" id="lobSlots"></div>
+    <div class="lbl" style="margin-top:12px">Your fighter</div>
+    <div class="picker" id="lobPick"></div>
+    <p class="netstatus" id="lobStatus" role="status"></p>
+    <div class="row" style="justify-content:space-between;margin-top:10px">
+      <button class="btn ghost" id="lobLeave">Leave room</button>
+      <button class="btn gold" id="lobStart">Start match</button>
+    </div>
+  </div>
+</section>
+
+<!-- PAUSE -->
+<section class="screen" id="scr-pause">
+  <div class="panel card" style="max-width:420px;text-align:center">
+    <h2 class="title">Paused</h2>
+    <div class="menu">
+      <button class="btn gold" id="resume">Resume</button>
+      <button class="btn" id="restart">Restart match</button>
+      <button class="btn" id="pauseHelp">Controls</button>
+      <button class="btn ghost" id="quit">Quit to menu</button>
+    </div>
+  </div>
+</section>
+
+<!-- RESULT -->
+<section class="screen" id="scr-result">
+  <div class="panel card" style="max-width:640px;text-align:center">
+    <h2 class="logo" id="resTitle" style="font-size:clamp(34px,7vmin,64px)"></h2>
+    <p class="sub" id="resSub"></p>
+    <div class="results" id="resList"></div>
+    <div class="row">
+      <button class="btn gold" id="rematch">Rematch</button>
+      <button class="btn" id="rechoose">Change fighters</button>
+      <button class="btn ghost" id="resMenu">Main menu</button>
+    </div>
+  </div>
+</section>
+
+<pre id="perf" aria-live="off"></pre>
+<div id="rotate">Turn your phone sideways to fight ↻</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="core.js"></script>
+<script src="perf.js"></script>
+<script src="audio.js"></script>
+<script src="input.js"></script>
+<script src="fx.js"></script>
+<script src="render.js"></script>
+<script src="arenas.js"></script>
+<script src="fighter.js"></script>
+<script src="characters.js"></script>
+<script src="bot.js"></script>
+<script src="net.js"></script>
+<script src="game.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
