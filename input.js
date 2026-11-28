@@ -75,3 +75,31 @@ const Input = (() => {
     get keyboardUsed() { return keyboardUsed; }
   };
 })();
+
+// ===== Zoom guard: no page zoom on any device (Safari ignores user-scalable=no) =====
+(function noZoom() {
+  const opts = { passive: false, capture: true };
+  const isField = t => t && t.closest && t.closest('input,textarea,select,[contenteditable]');
+  // Safari pinch (iPhone / iPad / Mac trackpad)
+  for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), opts);
+  // multi-finger pinch on any touch browser
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1 || (e.scale !== undefined && e.scale !== 1)) e.preventDefault(); }, opts);
+  document.addEventListener('touchstart', e => { if (e.touches.length > 1) e.preventDefault(); }, opts);
+  // double-tap zoom: swallow the 2nd quick tap's default and deliver the click ourselves, so fast taps still work
+  let lastEnd = 0;
+  document.addEventListener('touchend', e => {
+    const now = performance.now();
+    if (now - lastEnd < 350 && e.changedTouches.length === 1 && !isField(e.target)) {
+      e.preventDefault();
+      const b = e.target.closest && e.target.closest('button,a,[data-go]');
+      if (b && !b.disabled) b.click();
+    }
+    lastEnd = now;
+  }, opts);
+  document.addEventListener('dblclick', e => e.preventDefault(), opts);
+  // desktop: Ctrl/⌘ + wheel (also Chrome/Edge trackpad pinch) and Ctrl/⌘ + / - / 0
+  window.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) e.preventDefault(); }, opts);
+  window.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '_', '0'].includes(e.key) || ((e.ctrlKey || e.metaKey) && /^(NumpadAdd|NumpadSubtract|Numpad0)$/.test(e.code))) e.preventDefault();
+  }, opts);
+})();
