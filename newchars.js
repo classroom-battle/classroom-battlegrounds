@@ -379,6 +379,7 @@ defChar({
 });
 
 // ---------------- 7. SMILEY BOY ----------------
+const ROLL_CD = 12 * 60; // Smiley Boy roll: 12 s, counted from when the roll ends
 defChar({
   id: 'smiley', jumpSquat: 4, name: 'Smiley Boy', role: 'Mobility / Heavy Attack / Rolling', color: '#ff7eb6', skin: '#f0c49a',
   walk: 5.2, run: 8.8, jump: 15.2, jumps: 2, weight: 0.82, scale: 1.04, bw: 29, belly: 0.16, headR: 26,
@@ -435,12 +436,13 @@ defChar({
       pose: (f, t) => kf(t, [[0, {}], [7, { fa1: 30, fa2: 150, ba1: 20, ba2: 150, lean: -8, hy: 10, bfx: -22, ffx: 6 }], [9, { fa1: 92, fa2: 88, ba1: 88, ba2: 84, lean: 24, hy: 6, ffx: 34, bfx: -26, fist: 1.4 }], [16, { fa1: 92, fa2: 88, ba1: 88, ba2: 84, lean: 24, hy: 6, ffx: 34, bfx: -26, fist: 1.4 }], [36, {}]])
     },
     s3: {
-      name: 'Rolling Ball', desc: 'Curls into a ball and rolls for 5 seconds. Steer left/right (it keeps rolling if you let go), Jump to hop. Bumping an opponent hits them, at most 3 times per opponent with a short gap. Bounces off walls; a hit knocks him out of it.',
+      name: 'Rolling Ball', desc: 'Curls into a ball and rolls for 5 seconds. Steer left/right (it keeps rolling if you let go), Jump to hop. Bumping an opponent hits them, at most 3 times per opponent with a short gap. Bounces off walls; a hit knocks him out of it. The cooldown starts once he stops rolling.',
       cd: 12, startup: 10, active: 300, recovery: 14, custom: true, sfx: 'roll', friction: 1, armor: [10, 300], // light hits can't stop a rolling ball; heavy hits (power 8+) and grabs still do
       ai: { min: 60, max: 520, dy: 60 },
       begin(f, g) { f.atk.data = { spin: 0, hits: new Map() }; g.entities.push(new RollAura(f, f.atk)); },
       tick(f, g, t) {
         const d = f.atk.data, c = f.ctrl;
+        f.cd.s3 = ROLL_CD; // the 12 s cooldown only starts counting once he's back on his feet
         if (t < 10) { f.vx *= 0.8; d.spin += 6 * f.facing; return; }
         if (t < 310) {
           d.ball = 1;
@@ -468,8 +470,8 @@ defChar({
         d.ball = 0; f.vx *= 0.8; d.spin = lerp(d.spin, Math.round(d.spin / 360) * 360, 0.3);
         if (t >= 324) { f.atk.done = true; f.rot = 0; }
       },
-      end(f) { f.rot = 0; },
-      cancel(f) { f.rot = 0; },
+      end(f) { f.rot = 0; f.cd.s3 = ROLL_CD; },
+      cancel(f) { f.rot = 0; f.cd.s3 = ROLL_CD; },
       pose: (f, t) => (t < 6 || t >= 312) ? pose({ hy: 18, lean: 20 }) : pose({ ik: 0, fl1: 120, fl2: -40, bl1: 110, bl2: -50, fa1: 130, fa2: 40, ba1: 120, ba2: 30, lean: 50, hy: 30, head: 30 })
     }
   },
