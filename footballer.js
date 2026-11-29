@@ -103,7 +103,7 @@ function fbTarget(f, g, rx, ry, front) {
 
 // ---------------- 9. THE FOOTBALLER ----------------
 defChar({
-  id: 'footballer', jumpSquat: 3, name: 'THE FOOTBALLER', role: 'Mobility / Ranged / Technical', color: '#39a0ff', skin: '#ecc19c',
+  id: 'footballer', jumpSquat: 3, name: 'The Footballer', role: 'Mobility / Ranged / Technical', color: '#39a0ff', skin: '#ecc19c',
   sock: '#1f6fd6', studs: true, shoe: '#f4f4f4',
   walk: 5.6, run: 9.6, jump: 15.6, jumps: 2, weight: 1.0, scale: 0.98, bw: 27, headR: 26,
   blurb: 'Fluffy fringe, calm smile and the school team\'s best striker. Never stands still: he shoots from range, dribbles straight past you and backheels the ball into your back.',
