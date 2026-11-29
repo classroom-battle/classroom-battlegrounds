@@ -19,7 +19,11 @@ class Bot {
     for (const a of ['jump', 'punch', 's1', 's2', 's3', 'dodge']) if (c.held[a] && FRAME - (c.pressT[a] || 0) > 1) c.release(a);
     c.down = false; c.run = false;
     if (!L || !f.alive || g.phase !== 'fight') { c.mx = 0; return; }
-    const tgt = f.nearestEnemy(g);
+    let tgt = f.nearestEnemy(g);
+    if (tgt && tgt.summon) { // focus the real opponent unless the companion is clearly closer
+      let best = null, bd = 1e9; for (const o of f.enemies(g)) if (!o.summon) { const d = Math.abs(o.x - f.x); if (d < bd) { bd = d; best = o; } }
+      if (best && bd < Math.abs(tgt.x - f.x) + 160) tgt = best;
+    }
     if (!tgt) { c.mx = 0; return; }
     const dx = tgt.x - f.x, adx = Math.abs(dx), dy = tgt.y - f.y;
 
@@ -45,6 +49,7 @@ class Bot {
     // ----- offence -----
     if (--this.timer <= 0) {
       this.timer = L.think + randi(0, L.think);
+      this.g = g;
       const opts = this.options(tgt, adx, dy);
       if (opts.length && Math.random() < L.aggr) {
         const pick = opts[randi(0, opts.length - 1)];
@@ -74,6 +79,7 @@ class Bot {
       if (f.cd[k] > 0) continue;
       const m = f.ch.moves[k], ai = m.ai || {};
       if (adx < (ai.min || 0) || adx > (ai.max || 200)) continue;
+      if (m.canUse && !m.canUse(f, this.g)) continue;
       if (ady > (ai.dy || 140)) continue;
       // big committal moves are smarter on a stunned target
       if ((f.ch.id === 'tuff' && k !== 's2') && tgt.state !== 'stunned' && Math.random() < 0.35) continue;

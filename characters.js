@@ -328,7 +328,7 @@ function defChar(c) {
   c.height = (SKEL.hip + SKEL.torso + SKEL.neck + c.headR * 1.9) * c.scale;
   c.hurtW = 44 * c.scale * (c.bw / 27);
   CHARS[c.id] = c;
-  for (const k of ['s1', 's2', 's3']) if (c.moves[k].total === undefined) c.moves[k].total = c.moves[k].startup + c.moves[k].active + c.moves[k].recovery;
+  for (const k of ['s1', 's2', 's3']) if (c.moves[k] && c.moves[k].total === undefined) c.moves[k].total = c.moves[k].startup + c.moves[k].active + c.moves[k].recovery;
 }
 
 // Head Stomp touchdown: a short-radius ground impact where Mini Pi lands

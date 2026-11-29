@@ -56,7 +56,16 @@ h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance}
 .toggle input{width:24px;height:24px;accent-color:var(--gold)}
 /* character select */
 .sel-wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;align-items:start}
-.roster{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.roster{display:grid;gap:8px}
+.rrow{display:grid;grid-template-columns:repeat(5,minmax(58px,1fr));gap:8px}
+.rrow.new{grid-template-columns:repeat(4,calc((100% - 32px) / 5));justify-content:center}
+.rlabel{font-size:11px;font-weight:800;letter-spacing:.08em;opacity:.7;text-transform:uppercase;margin:2px 2px -4px}
+.pc em{display:block;font-style:normal;font-size:clamp(9px,1.3vmin,11px);opacity:.75;line-height:1.1;margin-top:1px;min-height:2.2em}
+.pc.rand{background:repeating-linear-gradient(135deg,#3b2a6e 0 10px,#2f2260 10px 20px);border:3px dashed var(--gold)}
+.pc.rand .q{width:100%;aspect-ratio:1;display:grid;place-items:center;font:900 clamp(30px,7vmin,56px)/1 "Baloo 2",system-ui;color:var(--gold);text-shadow:0 3px 0 #120a24}
+.pc.rand.sel{border-style:solid}
+.pc.shuffle{border-color:#fff;transform:translateY(-3px)}
+.randres{margin-top:8px;font-weight:800;text-align:center;min-height:1.3em;color:var(--gold)}
 .pc{background:var(--card2);border-radius:14px;padding:6px 4px 8px;text-align:center;border:3px solid transparent;box-shadow:0 4px 0 #120a24;position:relative}
 .pc canvas{width:100%;aspect-ratio:1;display:block}
 .pc span{font-weight:800;font-size:clamp(11px,1.8vmin,15px);display:block;line-height:1.1;margin-top:2px}
@@ -235,13 +244,14 @@ kbd{background:#120a24;border-radius:6px;padding:1px 7px;font:700 13px "Baloo 2"
     <div class="sel-wrap">
       <div>
         <div class="roster" id="roster"></div>
+        <div class="randres" id="randRes" role="status"></div>
         <div class="preview"><canvas id="prevCanvas"></canvas><div class="mv" id="prevLabel"></div></div>
       </div>
       <div class="info" id="charInfo"></div>
     </div>
     <div class="row" style="margin-top:12px;justify-content:space-between">
       <button class="btn ghost" id="selBack">Back</button>
-      <div class="row"><button class="btn" id="selRandom">Random</button><button class="btn gold" id="selOk">Select</button></div>
+      <div class="row"><button class="btn gold" id="selOk">Select</button></div>
     </div>
   </div>
 </section>
@@ -360,6 +370,7 @@ kbd{background:#120a24;border-radius:6px;padding:1px 7px;font:700 13px "Baloo 2"
 <script src="fighter.js"></script>
 <script src="characters.js"></script>
 <script src="bot.js"></script>
+<script src="newchars.js"></script>
 <script src="net.js"></script>
 <script src="game.js"></script>
 <script src="ui.js"></script>

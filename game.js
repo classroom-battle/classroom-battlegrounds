@@ -77,9 +77,10 @@ const G = {
   },
 
   onKO(tgt, att) {
+    if (tgt.summon) { tgt.koT = FRAME; FX.label(tgt.x, tgt.textY(18), 'CLAUDE DOWN', '#ffd0b8', 18); return; }
     for (const t of [0, 1]) {
       if (this.phase !== 'fight') continue;
-      const alive = this.fighters.some(f => f.team === t && f.alive);
+      const alive = this.fighters.some(f => f.team === t && f.alive && !f.summon);
       if (!alive) {
         if (this.config.mode === 'practice') {
           // practice: revive instantly
@@ -134,6 +135,7 @@ const G = {
       if (this.phaseT === 135) { this.phase = 'fight'; this.phaseT = 0; SFX.play('go'); }
     }
     for (const b of this.bots) b.update(this);
+    for (const f of this.fighters) if (f.brain) f.brain.update(this);
     const fighting = this.phase === 'fight' || this.phase === 'ko';
     for (const f of this.fighters) {
       if (this.phase === 'intro') f.physics(this);
@@ -147,17 +149,19 @@ const G = {
     FX.update();
     Arena.update(this.view);
     for (const f of this.fighters) f.animate(this);
+    this.updateSummons();
     if (this.phase === 'fight' && this.timer !== Infinity) {
       this.timer--;
       if (this.timer <= 0) {
-        const hp = t => this.fighters.filter(f => f.team === t).reduce((s, f) => s + f.hp, 0);
+        const hp = t => this.fighters.filter(f => f.team === t && !f.summon).reduce((s, f) => s + f.hp, 0);
         const a = hp(0), b = hp(1);
         this.endMatch(a >= b ? 0 : 1, 'TIME');
       }
     }
     if (this.phase === 'ko') {
       if (this.phaseT === 70) {
-        for (const f of this.fighters) {
+        for (const f of this.fighters.slice()) {
+          if (f.summon) { this.removeSummon(f); continue; }
           if (f.team === this.result.winTeam && f.alive) { if (f.atk) f.cancelAttack(this); f.setState('victory'); f.vx = 0; }
           else if (f.alive) { if (f.atk) f.cancelAttack(this); f.setState('defeat'); f.vx = 0; }
         }
@@ -168,6 +172,21 @@ const G = {
     }
     if (Net.active && Net.role === 'host') Net.hostAfterStep();
   },
+  // summoned fighters (The Duck's Claude): leave after being knocked out, or when their owner is out
+  updateSummons() {
+    for (let i = this.fighters.length - 1; i >= 0; i--) {
+      const f = this.fighters[i];
+      if (!f.summon) continue;
+      if ((!f.alive && FRAME - (f.koT || FRAME) > 45) || !f.owner || !f.owner.alive) this.removeSummon(f);
+    }
+  },
+  removeSummon(f) {
+    const i = this.fighters.indexOf(f); if (i < 0) return;
+    for (const o of this.fighters) if (o.grabbedBy === f) Combat.release(o);
+    FX.ring(f.x, f.y - 40, '#d97757', 60, 16, 4); for (let k = 0; k < 10; k++) FX.p({ x: f.x + rand(-20, 20), y: f.y - rand(10, 80), vx: rand(-2, 2), vy: -rand(1, 3), life: 30, size: rand(6, 10), color: 'rgba(255,220,200,', type: 'puff' });
+    this.fighters.splice(i, 1);
+    if (f.owner && f.owner.claude === f) { f.owner.claude = null; if (f.owner.ch.moves.s3.onSummonGone) f.owner.ch.moves.s3.onSummonGone(f.owner); }
+  },
   // soft body separation so fighters don't stand inside each other
   separate() {
     const F = this.fighters;
@@ -175,6 +194,7 @@ const G = {
       const a = F[i], b = F[j];
       if (!a.alive || !b.alive || a.state === 'dodge' || b.state === 'dodge' || a.state === 'grabbed' || b.state === 'grabbed' || a.state === 'pinned' || b.state === 'pinned') continue;
       if (Math.abs(a.y - b.y) > 60) continue;
+      if (a.team === b.team && (a.summon || b.summon)) continue; // a companion can slip past its own team
       const min = (a.ch.hurtW + b.ch.hurtW) * 0.72, d = b.x - a.x;
       if (Math.abs(d) < min) {
         const push = (min - Math.abs(d)) * 0.5, s = d === 0 ? (a.id < b.id ? 1 : -1) : sign(d);
@@ -305,7 +325,7 @@ const G = {
       this.textAt(ctx, label, t.x, py + ph / 2);
       // mini HP bar, centred above the pill
       const bw = 56, by = py - 9; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(t.x - bw / 2, by, bw, 5);
-      ctx.fillStyle = f.hp > 40 ? '#5dff8b' : f.hp > 20 ? '#ffd23f' : '#ff4d5e'; ctx.fillRect(t.x - bw / 2, by, bw * f.hp / 100, 5);
+      const hq = f.hp / (f.maxHp || 100); ctx.fillStyle = hq > 0.4 ? '#5dff8b' : hq > 0.2 ? '#ffd23f' : '#ff4d5e'; ctx.fillRect(t.x - bw / 2, by, bw * hq, 5);
       if (f.guard < GUARD.max - 1 || f.guardLocked) { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(t.x - bw / 2, by - 5, bw, 3); ctx.fillStyle = f.guardLocked ? '#ff7b54' : '#7df9ff'; ctx.fillRect(t.x - bw / 2, by - 5, bw * f.guard / GUARD.max, 3); }
     }
   },
@@ -330,7 +350,7 @@ const G = {
     ctx.save(); ctx.scale(k, k);
     const VW = W / k, L = this.hudLayout(VW);
     if (this._hudKey !== W + 'x' + H) { this._hudKey = W + 'x' + H; UI.placePause(k, L); }
-    const teams = [0, 1].map(t => this.fighters.filter(f => f.team === t));
+    const teams = [0, 1].map(t => this.fighters.filter(f => f.team === t && !f.summon));
     const ink = 'rgba(20,14,40,.9)';
     const pipRow = !this.touch && this.fighters.some(f => f.human); // keyboard cooldown row reserved on both sides
     for (const t of [0, 1]) {

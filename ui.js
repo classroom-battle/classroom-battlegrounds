@@ -1,7 +1,8 @@
 // ===== UI: menus, character select with live previews, touch controls, pause, results =====
 const SHORT = {
   minipi: ['Robots', 'Stomp', 'Arm Crush'], omelette: ['Omelette', 'Tornado', 'Butt Slam'],
-  conductor: ['Circle', 'Stab', 'Piano'], tuff: ['Heavy', 'Neck Kick', 'Palm'], kung: ['Ground & Pound', 'Side Kick', 'Rapid']
+  conductor: ['Circle', 'Stab', 'Piano'], tuff: ['Heavy', 'Neck Kick', 'Palm'], kung: ['Ground & Pound', 'Side Kick', 'Rapid'],
+  gramps: ['Exams', 'Sweaty Hand', 'Fart Bomb'], smiley: ['Volley', 'Push', 'Roll'], duck: ['Ducks', 'Backpack', 'Claude']
 };
 const TB_KEYS = ['s1', 's2', 's3', 'dodge', 'punch'];
 const $ = s => document.querySelector(s);
@@ -23,7 +24,6 @@ const UI = {
     this.seg('#touchSeg', 't', v => { this.st.touch = v; this.save(); }, this.st.touch);
     $('#modeNext').addEventListener('click', () => { SFX.play('select'); this.st.local2p = $('#local2p').checked; this.openSelect(this.st.mode); });
     $('#selOk').addEventListener('click', () => this.pick(this.st.cur));
-    $('#selRandom').addEventListener('click', () => this.pick(CHAR_ORDER[randi(0, 4)]));
     $('#selBack').addEventListener('click', () => {
       SFX.play('ui');
       if (this.st.step > 0) { this.st.step--; this.st.picks.pop(); this.renderStep(); }
@@ -200,19 +200,52 @@ const UI = {
   },
 
   // ---------------- character select ----------------
+  // Two rows: the original five on top, the three new characters + RANDOM below (positions never mix)
   buildRoster() {
     const r = $('#roster'); r.innerHTML = '';
-    for (const id of CHAR_ORDER) {
-      const ch = CHARS[id];
-      const b = document.createElement('button'); b.className = 'pc'; b.dataset.id = id;
-      b.innerHTML = `<canvas width="160" height="160"></canvas><span></span><i class="badge"></i>`;
-      b.querySelector('span').textContent = ch.name;
-      this.drawPortrait(b.querySelector('canvas'), id, 160);
-      b.addEventListener('click', () => { SFX.play('ui'); if (this.st.cur === id) this.pick(id); else this.focusChar(id); });
-      r.appendChild(b);
+    const rows = [['Original', CHAR_ORDER.slice(0, 5), ''], ['New', CHAR_ORDER.slice(5), ' new']];
+    for (const [label, ids, cls] of rows) {
+      const lb = document.createElement('div'); lb.className = 'rlabel'; lb.textContent = label === 'New' ? 'New challengers' : 'Classmates';
+      const row = document.createElement('div'); row.className = 'rrow' + cls;
+      for (const id of ids) {
+        const ch = CHARS[id];
+        const b = document.createElement('button'); b.className = 'pc'; b.dataset.id = id;
+        b.innerHTML = `<canvas width="160" height="160"></canvas><span></span><em></em><i class="badge"></i>`;
+        b.querySelector('span').textContent = ch.name; b.querySelector('em').textContent = ch.role;
+        b.setAttribute('aria-label', ch.name + ', ' + ch.role);
+        this.drawPortrait(b.querySelector('canvas'), id, 160);
+        b.addEventListener('click', () => { SFX.play('ui'); this.cancelShuffle(); $('#randRes').textContent = ''; if (this.st.cur === id) this.pick(id); else this.focusChar(id); });
+        row.appendChild(b);
+      }
+      if (cls) {
+        const b = document.createElement('button'); b.className = 'pc rand'; b.id = 'randCard';
+        b.innerHTML = `<div class="q">?</div><span>RANDOM</span><em>Any of the 8</em>`;
+        b.setAttribute('aria-label', 'Random character');
+        b.addEventListener('click', () => this.randomPick());
+        row.appendChild(b);
+      }
+      r.appendChild(lb); r.appendChild(row);
     }
     this.prev = { f: null, t: 0, seq: [], i: 0 };
   },
+  // RANDOM: every one of the eight has exactly a 1/8 chance. A short shuffle, then the result is shown
+  // and focused so the player can see who they got before confirming with Select.
+  randomPick() {
+    if (this.shuf) return;
+    SFX.play('ui');
+    const result = CHAR_ORDER[Math.floor(Math.random() * CHAR_ORDER.length)];
+    const cards = $$('.pc[data-id]'); let n = 0;
+    $('#randRes').textContent = 'Rolling…'; $('#randCard').classList.add('sel');
+    this.shuf = setInterval(() => {
+      cards.forEach(c => c.classList.remove('shuffle'));
+      if (++n < 12) { cards[(n * 3) % cards.length].classList.add('shuffle'); SFX.play('ui'); return; }
+      this.cancelShuffle();
+      this.focusChar(result); $('#randCard').classList.add('sel');
+      $('#randRes').textContent = '🎲 Random picked: ' + CHARS[result].name + ' — press ' + $('#selOk').textContent + ' to confirm';
+      SFX.play('select');
+    }, 65);
+  },
+  cancelShuffle() { if (this.shuf) { clearInterval(this.shuf); this.shuf = null; } $$('.pc').forEach(c => c.classList.remove('shuffle')); const rc = $('#randCard'); if (rc) rc.classList.remove('sel'); },
   drawPortrait(cv, id, size, team) {
     const g = cv.getContext('2d'), ch = CHARS[id];
     g.clearRect(0, 0, size, size);
@@ -244,10 +277,10 @@ const UI = {
     const s = this.st.steps[this.st.step];
     $('#selStep').innerHTML = `<span class="dot" style="background:${TEAM_COLORS[s.team]}"></span>`;
     $('#selStep').appendChild(document.createTextNode(s.t + (this.st.steps.length > 1 ? `  (${this.st.step + 1}/${this.st.steps.length})` : '')));
-    $('#selRandom').style.display = this.st.step === 0 ? 'none' : '';
+    this.cancelShuffle(); $('#randRes').textContent = '';
     const last = this.st.step === this.st.steps.length - 1;
     $('#selOk').textContent = this.st.mode === 'browse' ? 'Set as my main' : last ? 'FIGHT!' : 'Select';
-    $$('.pc').forEach(b => {
+    $$('.pc[data-id]').forEach(b => {
       const i = this.st.picks.indexOf(b.dataset.id), badge = b.querySelector('.badge');
       const owners = this.st.picks.map((p, k) => p === b.dataset.id ? k : -1).filter(k => k >= 0);
       badge.textContent = owners.map(k => k === 0 ? 'YOU' : this.st.steps[k].team === 0 ? 'ALLY' : 'CPU').join(' ');
@@ -270,6 +303,8 @@ const UI = {
     this.setupPreview(id);
   },
   pick(id) {
+    if (this.shuf) return; // wait for RANDOM to land
+    this.cancelShuffle(); $('#randRes').textContent = '';
     SFX.play('select');
     if (this.st.mode === 'browse') { this.st.main = id; this.save(); this.show('main'); return; }
     this.st.picks.push(id);
@@ -310,6 +345,8 @@ const UI = {
     if (id === 'omelette' && k === 's3') a.data.phase = t < 10 ? 'crouch' : t < 30 ? 'rise' : t < 60 ? 'drop' : 'land';
     if (id === 'kung' && k === 's1') Object.assign(a.data, t < 30 ? { phase: 'rush' } : { phase: 'pin', pt: t - 30, arm: Math.floor((t - 30) / 14) });
     if (id === 'kung' && k === 's3') Object.assign(a.data, { lastT: t - (t % 5), arm: Math.floor(t / 5) % 2 });
+    if (id === 'gramps' && k === 's2') Object.assign(a.data, t < 26 ? { phase: 'rush' } : { phase: 'end', pt: t - 26 });
+    if (id === 'smiley' && k === 's1') f.vy = t < 6 ? 0 : t < 22 ? -4 : 4;
   },
   drawPreview() {
     const cv = $('#prevCanvas'); if (!cv || this.screen !== 'select' || !this.prev.f) return;
@@ -435,6 +472,7 @@ const UI = {
     $('#resSub').textContent = (r.how === 'TIME' ? 'Time ran out — most health left wins. ' : 'Knockout! ') + `${TEAM_NAMES[r.winTeam]} team takes the round.`;
     const L = $('#resList'); L.innerHTML = '';
     for (const f of g.fighters) {
+      if (f.summon) continue;
       const row = document.createElement('div'); row.className = 'rr'; row.style.borderLeft = `6px solid ${TEAM_COLORS[f.team]}`;
       row.innerHTML = `<canvas width="88" height="88"></canvas><div style="text-align:left"></div><div class="n"></div><div class="n"></div>`;
       this.drawPortrait(row.querySelector('canvas'), f.ch.id, 88);

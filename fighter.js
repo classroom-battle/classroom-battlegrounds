@@ -49,7 +49,8 @@ class Fighter {
     this.name = this.ch.name; this.tag = opts.tag || ''; this.isBot = !!opts.bot;
     this.x = opts.x || 600; this.y = WORLD.floor; this.vx = 0; this.vy = 0;
     this.facing = team === 0 ? 1 : -1; this.grounded = true; this.jumpsLeft = this.ch.jumps;
-    this.hp = 100; this.maxHp = 100; this.dispHp = 100;
+    this.hp = opts.hp || 100; this.maxHp = opts.hp || 100; this.dispHp = this.hp;
+    this.summon = !!opts.summon; this.owner = opts.owner || null; this.sweat = 0;
     this.state = 'idle'; this.st = 0; this.atk = null;
     this.cd = { punch: 0, s1: 0, s2: 0, s3: 0, dodge: 0 };
     this.hitstun = 0; this.inv = 0; this.hitstop = 0; this.slow = 0; this.dropT = 0; this.airDodge = false;
@@ -107,6 +108,7 @@ class Fighter {
     for (const k in this.cd) if (this.cd[k] > 0) this.cd[k]--;
     if (this.inv > 0) this.inv--;
     if (this.slow > 0) this.slow--;
+    if (this.sweat > 0) this.sweat--;
     if (this.dropT > 0) this.dropT--;
     if (this.coyote > 0) this.coyote--;
     this.updateGuard();
@@ -344,6 +346,7 @@ class Fighter {
     if (this.cd[key] > 0) return false;
     const m = this.ch.moves[key];
     if (m.ground && !this.grounded) return false;
+    if (m.canUse && !m.canUse(this, g)) return false;
     this.startMove(g, key, m); return true;
   }
   startPunch(g, step) {
@@ -392,7 +395,7 @@ class Fighter {
       const list = a.key === 'punch' ? this.ch.punchCancels : (m.cancels || []);
       for (const k of list) {
         if (k === 'punch') continue;
-        if (c.buffered(k) && this.cd[k] <= 0) { c.consume(k); this.startMove(g, k, this.ch.moves[k]); return; }
+        if (c.buffered(k) && this.cd[k] <= 0 && (!this.ch.moves[k].canUse || this.ch.moves[k].canUse(this, g))) { c.consume(k); this.startMove(g, k, this.ch.moves[k]); return; }
       }
       if (list.includes('punch') && a.key !== 'punch' && c.buffered('punch') && this.cd.punch <= 0) { c.consume('punch'); this.startPunch(g, 0); return; }
     }
@@ -473,6 +476,7 @@ class Fighter {
     this.pose.ik = target.ik;
     // rotation for lying / tumbling states
     if (this.state === 'knockdown' || (this.state === 'ko' && this.grounded) || this.state === 'pinned') this.rot = lerp(this.rot, -90, 0.4);
+    else if (this.state === 'attack' && this.atk && this.atk.data && typeof this.atk.data.spin === 'number') this.rot = this.atk.data.spin; // Rolling Ball
     else if (this.state !== 'launched' && this.state !== 'ko') this.rot = lerp(this.rot, 0, 0.4);
     // motion trail when flying fast
     if ((this.state === 'launched' || this.state === 'hitstun') && this.vx * this.vx + this.vy * this.vy > 121 && FRAME % 2 === 0) this.pushTrail(8);
@@ -494,10 +498,20 @@ class Fighter {
     }
     const jig = this.hitstop > 0 && this.flash > 0 ? rand(-3, 3) : 0;
     if (this.inv > 0 && this.state !== 'knockdown' && FRAME % 6 < 3 && this.state !== 'dodge') ctx.globalAlpha = 0.55;
-    this.drawAt(ctx, this.x + jig, this.y, this.pose, this.facing, this.rot);
+    if (this.state === 'attack' && this.atk && this.atk.data && this.atk.data.ball) this.handPos = { x: this.x, y: this.y - 60 }; // drawn as a ball by its RollAura
+    else this.drawAt(ctx, this.x + jig, this.y, this.pose, this.facing, this.rot);
     ctx.globalAlpha = 1;
+    // sweaty-hand debuff: dripping drops + sweat icon
+    if (this.sweat > 0) {
+      ctx.fillStyle = '#7fd3ff'; ctx.strokeStyle = INK; ctx.lineWidth = 1.2;
+      for (let i = 0; i < 3; i++) {
+        const ph = ((FRAME * 0.9 + i * 13) % 40) / 40, dx = (i - 1) * 16, dy = this.y - this.height * (0.9 - ph * 0.6);
+        ctx.globalAlpha = 1 - ph; ctx.beginPath(); ctx.moveTo(this.x + dx, dy - 7); ctx.quadraticCurveTo(this.x + dx + 5, dy, this.x + dx, dy + 3); ctx.quadraticCurveTo(this.x + dx - 5, dy, this.x + dx, dy - 7); ctx.fill(); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
     // slow debuff notes, stun stars
-    if (this.slow > 0) { ctx.fillStyle = '#b388ff'; ctx.font = '700 18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('♪', this.x + Math.sin(FRAME * 0.1) * 26, this.y - this.height - 14 + Math.cos(FRAME * 0.1) * 6); }
+    if (this.slow > 0 && !this.sweat) { ctx.fillStyle = '#b388ff'; ctx.font = '700 18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('♪', this.x + Math.sin(FRAME * 0.1) * 26, this.y - this.height - 14 + Math.cos(FRAME * 0.1) * 6); }
     if (this.state === 'stunned') {
       for (let i = 0; i < 3; i++) {
         const a = FRAME * 0.12 + i * 2.1, sx = this.x + Math.cos(a) * 26, sy = this.y - this.height - 8 + Math.sin(a) * 7;
@@ -522,6 +536,7 @@ class Fighter {
     ctx.save(); ctx.translate(x, y); ctx.scale(facing, 1);
     if (rot) {
       if (this.state === 'launched' || (this.state === 'ko' && !this.grounded)) { ctx.translate(0, -this.height * 0.5); ctx.rotate(rot * D2R); ctx.translate(0, this.height * 0.5); }
+      else if (this.state === 'attack' && this.atk && this.atk.data && typeof this.atk.data.spin === 'number') { const c = 40 * this.ch.scale; ctx.translate(0, -c); ctx.rotate(rot * D2R); ctx.translate(0, c); }
       else { ctx.translate(0, -14 * Math.min(1, Math.abs(rot) / 90)); ctx.rotate(rot * D2R); }
     }
     if (ghost) ctx.globalAlpha *= 0.5;

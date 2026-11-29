@@ -202,6 +202,115 @@ const HEADS = {
     ctx.fillStyle = 'rgba(200,90,70,.25)'; ctx.beginPath(); ctx.arc(R * 0.62, R * 0.28, R * 0.14, 0, 7); ctx.fill();
     nose(ctx, R, 0.9, 0.2);
     mouth(ctx, R, 'grin', expr, 0.45, 0.48);
+  },
+  // 6. Grandfather — slim face, straight black hair swept into a side fringe, gold aviator sunglasses, cool smirk
+  gramps(ctx, R, expr) {
+    const skin = '#d9a27a';
+    ctx.fillStyle = '#121010';
+    ctx.beginPath(); ctx.ellipse(-R * 0.12, -R * 0.2, R * 0.92, R * 0.86, 0, 0, 7); ctx.fill();
+    faceBase(ctx, R, skin, 0.86, 1.04);
+    ear(ctx, R, skin, 1, -0.36);
+    ctx.fillStyle = '#121010';
+    ctx.beginPath();
+    ctx.moveTo(-R * 0.92, R * 0.15);
+    ctx.quadraticCurveTo(-R * 1.05, -R * 0.95, -R * 0.05, -R * 1.1);
+    ctx.quadraticCurveTo(R * 0.8, -R * 1.12, R * 0.98, -R * 0.45);
+    ctx.quadraticCurveTo(R * 0.9, -R * 0.2, R * 0.78, -R * 0.12); // fringe tip swept down over the brow
+    ctx.quadraticCurveTo(R * 0.55, -R * 0.42, R * 0.18, -R * 0.36);
+    ctx.quadraticCurveTo(-R * 0.1, -R * 0.4, -R * 0.35, -R * 0.15);
+    ctx.lineTo(-R * 0.55, R * 0.22);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#3a3330'; ctx.lineWidth = 1.3;
+    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(-R * 0.2 + i * R * 0.25, -R * 0.95); ctx.quadraticCurveTo(R * 0.35 + i * R * 0.18, -R * 0.75, R * 0.55 + i * R * 0.12, -R * 0.3); ctx.stroke(); }
+    if (expr === 'ko' || expr === 'hurt') { eyes(ctx, R, 'normal', expr, 0.02, 0.4, 0.2); }
+    else {
+      // aviator sunglasses: gold frame, brown gradient tear-drop lenses
+      ctx.strokeStyle = '#c9a227'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-R * 0.3, -R * 0.08); ctx.lineTo(R * 0.06, -R * 0.1); ctx.stroke(); // arm to the ear
+      for (const ex of [0.22, 0.64]) {
+        const g = ctx.createLinearGradient(0, -R * 0.2, 0, R * 0.2); g.addColorStop(0, '#5a3418'); g.addColorStop(1, '#c58a4a');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(R * ex, R * 0.02, R * 0.17, R * 0.13, 0.15, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.beginPath(); ctx.ellipse(R * (ex - 0.05), -R * 0.03, R * 0.05, R * 0.025, -0.4, 0, 7); ctx.fill();
+      }
+      ctx.beginPath(); ctx.moveTo(R * 0.39, -R * 0.05); ctx.quadraticCurveTo(R * 0.43, -R * 0.1, R * 0.47, -R * 0.05); ctx.stroke(); // bridge
+    }
+    nose(ctx, R, 0.88, 0.2);
+    mouth(ctx, R, 'smirk', expr, 0.45, 0.52);
+  },
+  // 7. Smiley Boy — round chubby face, black bowl cut with straight bangs, beaded headband, huge toothy grin
+  smiley(ctx, R, expr) {
+    const skin = '#f0c49a';
+    ctx.fillStyle = '#141110';
+    ctx.beginPath(); ctx.ellipse(-R * 0.1, -R * 0.25, R * 1.0, R * 0.86, 0, 0, 7); ctx.fill();
+    faceBase(ctx, R, skin, 1.02, 1.0, 1.25);
+    ear(ctx, R, skin, 1.15, -0.42);
+    ctx.fillStyle = '#141110';
+    ctx.beginPath();
+    ctx.moveTo(-R * 1.0, R * 0.05);
+    ctx.quadraticCurveTo(-R * 1.1, -R * 1.05, R * 0.1, -R * 1.08);
+    ctx.quadraticCurveTo(R * 1.0, -R * 1.02, R * 1.06, -R * 0.38);
+    ctx.lineTo(R * 0.92, -R * 0.3); ctx.lineTo(R * 0.85, -R * 0.4); ctx.lineTo(R * 0.7, -R * 0.28); ctx.lineTo(R * 0.55, -R * 0.4);
+    ctx.lineTo(R * 0.38, -R * 0.27); ctx.lineTo(R * 0.2, -R * 0.4); ctx.lineTo(0, -R * 0.3); ctx.lineTo(-R * 0.2, -R * 0.38);
+    ctx.lineTo(-R * 0.48, -R * 0.12); ctx.lineTo(-R * 0.62, R * 0.15);
+    ctx.closePath(); ctx.fill();
+    // beaded headband (from the photo)
+    ctx.strokeStyle = '#e9e2cf'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(-R * 0.05, -R * 0.55, R * 0.98, R * 0.4, 0.05, Math.PI * 1.05, Math.PI * 1.98); ctx.stroke();
+    ctx.fillStyle = '#fffaf0';
+    for (let i = 0; i < 9; i++) { const a = Math.PI * (1.08 + i * 0.1); ctx.beginPath(); ctx.arc(-R * 0.05 + Math.cos(a) * R * 0.98, -R * 0.55 + Math.sin(a) * R * 0.4, R * 0.055, 0, 7); ctx.fill(); }
+    brows(ctx, R, 2.6, expr === 'angry', -0.2, 0.42, 0.18);
+    eyes(ctx, R, 'smile', expr, 0.02, 0.42, 0.18);
+    ctx.fillStyle = 'rgba(230,110,90,.3)'; ctx.beginPath(); ctx.arc(R * 0.72, R * 0.3, R * 0.15, 0, 7); ctx.fill();
+    nose(ctx, R, 0.94, 0.22);
+    if (expr === 'hurt' || expr === 'ko' || expr === 'shout') mouth(ctx, R, 'grin', expr, 0.48, 0.56);
+    else { // wide open toothy laugh
+      const mx = R * 0.48, my = R * 0.5;
+      ctx.fillStyle = '#7a2a26'; ctx.strokeStyle = INK; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(mx - R * 0.36, my - R * 0.1); ctx.quadraticCurveTo(mx, my + R * 0.42, mx + R * 0.36, my - R * 0.12); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(mx - R * 0.32, my - R * 0.08); ctx.lineTo(mx + R * 0.32, my - R * 0.1); ctx.lineTo(mx + R * 0.26, my + R * 0.02); ctx.lineTo(mx - R * 0.26, my + R * 0.04); ctx.closePath(); ctx.fill();
+    }
+  },
+  // 8. The Duck — a duck head with the classmate's spiky black hair, round wire glasses and confident smirk
+  duck(ctx, R, expr) {
+    const feather = '#ffe066';
+    ctx.fillStyle = feather; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(R * 0.02, 0, R * 0.92, R * 0.98, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,170,40,.25)'; ctx.beginPath(); ctx.ellipse(-R * 0.3, R * 0.35, R * 0.45, R * 0.4, 0, 0, 7); ctx.fill();
+    // spiky short black hair on top (from the photo)
+    ctx.fillStyle = '#16120f';
+    ctx.beginPath(); ctx.moveTo(-R * 0.78, -R * 0.42);
+    const sp = [[-0.7, -1.02], [-0.5, -0.86], [-0.36, -1.16], [-0.16, -0.92], [0.02, -1.2], [0.2, -0.94], [0.38, -1.14], [0.52, -0.86], [0.72, -0.98], [0.76, -0.6]];
+    for (const [x, y] of sp) ctx.lineTo(R * x, R * y);
+    ctx.quadraticCurveTo(R * 0.4, -R * 0.62, 0, -R * 0.66); ctx.quadraticCurveTo(-R * 0.5, -R * 0.6, -R * 0.78, -R * 0.42); ctx.fill();
+    // bill
+    ctx.fillStyle = '#ff9f1c'; ctx.strokeStyle = INK; ctx.lineWidth = 2.3;
+    const open = expr === 'shout' || expr === 'hurt' || expr === 'ko' ? 0.12 : 0;
+    ctx.beginPath(); ctx.moveTo(R * 0.62, R * 0.12); ctx.quadraticCurveTo(R * 1.25, R * 0.05, R * 1.42, R * 0.26); ctx.quadraticCurveTo(R * 1.2, R * (0.36 - open), R * 0.66, R * 0.32); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(R * 0.66, R * (0.34 + open)); ctx.quadraticCurveTo(R * 1.1, R * (0.5 + open), R * 1.3, R * (0.36 + open)); ctx.quadraticCurveTo(R * 1.0, R * 0.36, R * 0.66, R * 0.34); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(R * 1.08, R * 0.16, R * 0.03, 0, 7); ctx.fill();
+    // eyes + round wire glasses
+    if (expr === 'ko' || expr === 'hurt') eyes(ctx, R, 'normal', expr, -0.08, 0.36, 0.2);
+    else eyes(ctx, R, 'lidded', expr, -0.08, 0.36, 0.2);
+    ctx.strokeStyle = '#6b6f78'; ctx.lineWidth = 1.8;
+    for (const ex of [0.2, 0.56]) { ctx.beginPath(); ctx.arc(R * ex, -R * 0.08, R * 0.17, 0, 7); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(R * 0.37, -R * 0.1); ctx.lineTo(R * 0.39, -R * 0.1); ctx.moveTo(R * 0.03, -R * 0.1); ctx.lineTo(-R * 0.4, -R * 0.02); ctx.stroke();
+    brows(ctx, R, 2, expr === 'angry', -0.32, 0.36, 0.2);
+  },
+  // Companion summoned by The Duck — an original friendly helper with a terracotta beanie
+  claude(ctx, R, expr) {
+    const skin = '#f2c9a8';
+    faceBase(ctx, R, skin, 0.92, 0.98);
+    ear(ctx, R, skin, 0.95, -0.36);
+    ctx.fillStyle = '#5b3b26';
+    ctx.beginPath(); ctx.moveTo(-R * 0.85, R * 0.1); ctx.quadraticCurveTo(-R * 0.9, -R * 0.5, -R * 0.4, -R * 0.55); ctx.quadraticCurveTo(R * 0.3, -R * 0.62, R * 0.85, -R * 0.4); ctx.quadraticCurveTo(R * 0.5, -R * 0.25, R * 0.1, -R * 0.32); ctx.quadraticCurveTo(-R * 0.3, -R * 0.3, -R * 0.55, R * 0.15); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#d97757'; ctx.strokeStyle = INK; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(-R * 0.92, -R * 0.38); ctx.quadraticCurveTo(-R * 0.6, -R * 1.25, R * 0.25, -R * 1.12); ctx.quadraticCurveTo(R * 0.95, -R * 0.95, R * 0.9, -R * 0.42); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#b85c3e'; ctx.beginPath(); ctx.moveTo(-R * 0.95, -R * 0.32); ctx.lineTo(R * 0.93, -R * 0.36); ctx.lineTo(R * 0.9, -R * 0.52); ctx.lineTo(-R * 0.92, -R * 0.48); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff3e8'; ctx.beginPath(); ctx.arc(-R * 0.25, -R * 1.18, R * 0.15, 0, 7); ctx.fill(); ctx.stroke();
+    eyes(ctx, R, 'normal', expr, 0.02, 0.4, 0.2);
+    ctx.fillStyle = 'rgba(230,110,90,.28)'; ctx.beginPath(); ctx.arc(R * 0.66, R * 0.28, R * 0.12, 0, 7); ctx.fill();
+    nose(ctx, R, 0.86, 0.18);
+    mouth(ctx, R, 'smirk', expr === 'normal' ? 'happy' : expr, 0.45, 0.5);
   }
 };
 
@@ -257,9 +366,14 @@ function drawBody(ctx, ch, P, o = {}) {
   } else { fl = [P.fl1, P.fl2]; bl = [P.bl1, P.bl2]; }
 
   const drawLeg = (x, a) => {
-    const r = limb(ctx, x, hipY, a[0], a[1], SKEL.th, SKEL.sh, 15, UNIFORM.shorts, skin, 0.62);
-    // sock + shoe
+    const r = limb(ctx, x, hipY, a[0], a[1], SKEL.th, SKEL.sh, 15, UNIFORM.shorts, ch.legSkin || skin, 0.62);
     const ang = a[1] * D2R;
+    if (ch.feet === 'web') { // orange webbed duck feet instead of socks and shoes
+      ctx.fillStyle = '#ff9f1c'; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(r.ex - 6, r.ey); ctx.lineTo(r.ex + 20, r.ey - 2); ctx.lineTo(r.ex + 16, r.ey + 4); ctx.lineTo(r.ex + 21, r.ey + 6); ctx.lineTo(r.ex + 12, r.ey + 7); ctx.lineTo(r.ex - 6, r.ey + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      return;
+    }
+    // sock + shoe
     const sx = r.ex - Math.sin(ang) * 9, sy = r.ey - Math.cos(ang) * 9;
     ctx.strokeStyle = UNIFORM.sock; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(r.ex, r.ey); ctx.stroke();
     ctx.fillStyle = ch.shoe || UNIFORM.shoe; ctx.strokeStyle = INK; ctx.lineWidth = 2;
@@ -268,7 +382,8 @@ function drawBody(ctx, ch, P, o = {}) {
   const drawArm = (front, a1, a2) => {
     const ox = shx + (front ? 3 : -3), oy = shy + 4;
     if (front && ch.id === 'minipi') return drawMechArm(ctx, ox, oy, a1, a2, P);
-    const r = limb(ctx, ox, oy, a1, a2, SKEL.ua, SKEL.fa, 11, UNIFORM.shirt, skin, 0.6);
+    const r = ch.jacket ? limb(ctx, ox, oy, a1, a2, SKEL.ua, SKEL.fa - 3, 12, null, ch.jacket, 0.6)
+      : limb(ctx, ox, oy, a1, a2, SKEL.ua, SKEL.fa, 11, UNIFORM.shirt, skin, 0.6);
     // fist
     ctx.fillStyle = skin; ctx.strokeStyle = INK; ctx.lineWidth = 2;
     const fs = (P.fist && front) ? P.fist : 1;
@@ -301,6 +416,14 @@ function drawBody(ctx, ch, P, o = {}) {
   // belt
   ctx.fillStyle = UNIFORM.belt; ctx.fillRect(-bw * 0.47, -3, bw * 0.95, 7);
   ctx.fillStyle = '#d8c27a'; ctx.fillRect(bw * 0.12, -3, 7, 7);
+  // Grandfather's open black jacket / the companion's knitted vest, worn over the school shirt
+  if (ch.jacket || ch.vest) {
+    const c = ch.jacket || ch.vest, w = ch.jacket ? 0.3 : 0.34;
+    ctx.fillStyle = c; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(-bw * 0.46, 6); ctx.quadraticCurveTo(-bw * 0.62, -L * 0.5, -bw * 0.5, -L - 2); ctx.lineTo(-bw * (0.5 - w), -L - 4); ctx.lineTo(-bw * (0.46 - w), 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bw * 0.48, 6); ctx.quadraticCurveTo(bw * (0.62 + belly), -L * 0.45, bw * 0.5, -L - 2); ctx.lineTo(bw * (0.5 - w), -L - 4); ctx.lineTo(bw * (0.46 - w), 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (ch.jacket) { ctx.strokeStyle = 'rgba(120,130,160,.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(bw * 0.3, -L + 4); ctx.lineTo(bw * 0.26, -4); ctx.moveTo(-bw * 0.34, -L + 8); ctx.lineTo(-bw * 0.3, -6); ctx.stroke(); }
+  }
   // team stripe on sleeve-side (shoulder badge)
   if (o.team !== undefined) { ctx.fillStyle = TEAM_COLORS[o.team]; ctx.beginPath(); ctx.arc(-bw * 0.2, -L + 8, 4, 0, 7); ctx.fill(); }
   ctx.restore();

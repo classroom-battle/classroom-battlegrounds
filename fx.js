@@ -62,6 +62,13 @@ const FX = {
     } else if (id === 'tuff') { // heavy dust burst + extra ring
       this.ring(x, y, '#ff9f1c', 55, 12, 6);
       for (let i = 0; i < 4; i++) this.spawn('puff', x, y, dir * rand(1, 4), rand(-2, 1), 22, rand(8, 12), 'rgba(255,190,140,', 0, 0.9, 2);
+    } else if (id === 'gramps') { // sweat drops + a flutter of paper
+      for (let i = 0; i < 4; i++) this.spawn('dot', x, y, dir * rand(1, 4), rand(-5, -1), 22, rand(2.5, 4), '#9fe3ff', 0.35, 0.96, 2);
+      const p = this.spawn('shard', x, y - 6, dir * rand(1, 3), -rand(2, 4), 26, 7, '#fffbe8', 0.15, 0.97, 2); if (p) p.vr = 0.3;
+    } else if (id === 'smiley' || id === 'claude') { // round bounce rings
+      this.ring(x, y, id === 'smiley' ? '#ff7eb6' : '#d97757', 40, 10, 4);
+    } else if (id === 'duck') { // feathers
+      for (let i = 0; i < 4; i++) { const p = this.spawn('shard', x, y, dir * rand(0.5, 3), -rand(1, 4), 34, 6, i % 2 ? '#fff6c8' : '#ffe066', 0.08, 0.95, 2); if (p) p.vr = 0.15; }
     } else if (id === 'kung') { // speed lines
       for (let i = 0; i < 5; i++) this.spawn('spark', x - dir * 30, y + rand(-22, 22), dir * rand(10, 16), 0, 7, 2, '#c8ffe0', 0, 0.9, 2);
     }

@@ -73,7 +73,20 @@ const SFX = (() => {
     select: () => { tone(600, 0.06, 'triangle', 0.1); tone(900, 0.08, 'triangle', 0.1, null, 0.06); },
     count: () => tone(440, 0.15, 'square', 0.08),
     go: () => tone(880, 0.35, 'square', 0.1),
-    breakout: () => { tone(400, 0.2, 'triangle', 0.15, 1600); }
+    breakout: () => { tone(400, 0.2, 'triangle', 0.15, 1600); },
+    // Update 03 characters
+    punch_gramps: () => { tone(700, 0.05, 'triangle', 0.1, 350); noise(0.07, 0.25, 2200); },
+    punch_smiley: () => { tone(140, 0.14, 'sine', 0.4, 55); noise(0.12, 0.3, 700); },
+    punch_claude: () => { tone(660, 0.05, 'triangle', 0.08, 420); noise(0.06, 0.2, 2400); },
+    punch_duck: () => { tone(820, 0.05, 'square', 0.06, 500); noise(0.06, 0.22, 2600, 'highpass'); },
+    paper: () => { noise(0.12, 0.18, 6000, 'highpass'); tone(1200, 0.06, 'triangle', 0.05, 1800); },
+    sweat: () => { tone(500, 0.18, 'sine', 0.12, 140); noise(0.12, 0.15, 900, 'bandpass', 0.03); },
+    volley: () => { tone(220, 0.1, 'sine', 0.4, 90); noise(0.1, 0.35, 1800); },
+    push: () => { tone(90, 0.3, 'sine', 0.6, 40); noise(0.25, 0.45, 900); },
+    roll: () => { noise(0.35, 0.18, 400, 'lowpass'); tone(90, 0.3, 'triangle', 0.08, 70); },
+    quack: () => { tone(620, 0.09, 'sawtooth', 0.08, 420); tone(560, 0.09, 'sawtooth', 0.07, 380, 0.11); },
+    thud: () => { tone(50, 0.5, 'sine', 0.8, 25); noise(0.4, 0.6, 350); },
+    summon: () => { [392, 523, 659, 784].forEach((f, i) => tone(f, 0.18, 'triangle', 0.08, null, i * 0.07)); }
   };
   function play(name) { try { if (lib[name]) lib[name](); } catch (e) {} }
   return { init, play };

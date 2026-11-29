@@ -13,7 +13,7 @@ const NET_CONFIG = {
   url: 'https://eyzilosuvodwfiycvooy.supabase.co',
   key: 'sb_publishable_e3hiswtX_wfuaChB596FJg_q1kFijd4' // publishable key: designed to be public
 };
-const NET_VERSION = 1;
+const NET_VERSION = 2; // 2: eight characters + summoned companions
 const NET_TIMEOUT = 6000;           // ms without messages before a player counts as disconnected
 const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I / O (easily confused with 1 / 0)
 
@@ -71,7 +71,7 @@ function primitives(obj, skip) {
   return o;
 }
 const ENTITY_SKIP = { owner: 1, atkRef: 1, _r: 1, grads: 1, target: 1, tagged: 1, hits: 1, counts: 1, atk: 1, _nid: 1, px: 1, py: 1, rx: 1, ry: 1 };
-const ENTITY_KINDS = () => ({ Robot, OmeletteShot, PoopTornado, LandingMarker, MusicCircle, Piano });
+const ENTITY_KINDS = () => ({ Robot, OmeletteShot, PoopTornado, LandingMarker, MusicCircle, Piano, ExamPaper, FartGrenade, GasCloud, Volleyball, RollAura, DuckParade, Backpack });
 
 const Net = {
   active: false, role: null, room: null, pid: Math.random().toString(36).slice(2, 10),
@@ -204,7 +204,7 @@ const Net = {
         f.cd.s1, f.cd.s2, f.cd.s3, f.cd.dodge, f.cd.punch, r1(f.rot), f.slow, f.inv, f.hitstop, f.flash,
         f.comboShow.n, r1(f.comboShow.dmg), f.comboShow.t, f.grounded ? 1 : 0, f.dodgeDir || 0,
         a ? [a.key, a.m === f.ch.airPunch ? -1 : a.step, a.t, primitives(a.data)] : 0,
-        r1(f.stats.dmg), f.stats.maxCombo, f.tag];
+        r1(f.stats.dmg), f.stats.maxCombo, f.tag, f.ch.id, f.team, f.maxHp, f.sweat, f.summon ? 1 : 0];
     });
     const E = [];
     const K = ENTITY_KINDS();
@@ -292,8 +292,16 @@ const Net = {
     if (s.n <= (this.lastSnapN || 0) && s.n > 5) return; this.lastSnapN = s.n;
     G.phase = s.ph; G.phaseT = s.pt; G.timer = s.tm < 0 ? Infinity : s.tm; G.slowmo = s.sl; FX.flash = Math.max(FX.flash, s.fl || 0);
     G.result = s.res;
+    // summoned companions (Claude) come and go: keep the guest's fighter list in step with the host's
+    while (G.fighters.length > s.F.length) G.fighters.pop();
     s.F.forEach((d, i) => {
-      const f = G.fighters[i]; if (!f) return;
+      let f = G.fighters[i];
+      if (d[33] && (!f || f.ch.id !== d[29])) {
+        f = new Fighter(d[29], d[30], new Controller(), { x: d[0], hp: d[31], summon: true });
+        f.y = d[1]; f.px = f.x; f.py = f.y; G.fighters[i] = f;
+      }
+      if (!f) return;
+      if (d[31]) f.maxHp = d[31]; f.sweat = d[32] || 0;
       f.netBase = { x: d[0], y: d[1], vx: d[2], vy: d[3], frame: FRAME };
       if (Math.abs(f.x - d[0]) > 250 || Math.abs(f.y - d[1]) > 250) { f.x = d[0]; f.y = d[1]; } // big jumps snap
       f.vx = d[2]; f.vy = d[3]; f.facing = d[4];
