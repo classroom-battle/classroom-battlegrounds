@@ -7,6 +7,8 @@ const BOT_LEVELS = {
 };
 const PREF_DIST = { minipi: 190, omelette: 230, conductor: 215, tuff: 80, kung: 60 }; // Conductor hovers at Stab range
 
+const BOT_THINK = { easy: { conductor: 0.5, gramps: 0.6 }, normal: { conductor: 0.5, gramps: 0.6 }, hard: { conductor: 0.7 } }; // per-level decision speed for kits with narrow windows
+
 class Bot {
   constructor(f, level) {
     this.f = f; this.c = f.ctrl; this.level = level; this.L = BOT_LEVELS[level];
@@ -48,7 +50,8 @@ class Bot {
 
     // ----- offence -----
     if (--this.timer <= 0) {
-      this.timer = L.think + randi(0, L.think);
+      const th = Math.max(2, Math.round(L.think * ((BOT_THINK[this.level] || {})[f.ch.id] || 1))); // some kits need quicker decisions to use their narrow windows
+      this.timer = th + randi(0, th);
       this.g = g;
       const opts = this.options(tgt, adx, dy);
       if (opts.length && Math.random() < L.aggr) {

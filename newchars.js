@@ -66,7 +66,7 @@ class FartGrenade extends Entity {
       const dx = e.x - x, half = e.ch.hurtW / 2;
       if (Math.abs(dx) - half > R || Math.abs(e.cy - y) > 150) continue;
       const k = clamp(Math.abs(dx) / R, 0, 1), dir = Math.abs(dx) < 1 ? this.owner.facing : sign(dx);
-      const r = Combat.hit(this.owner, e, { cat: 'ranged', dmg: Math.round(lerp(9, 5, k)), kind: 'launch', kb: [6, 7], stun: 22, power: 6, color: '#9be15d', sfx: 'fart', dir }, x, g, { hx: e.x - dir * half, hy: e.cy });
+      const r = Combat.hit(this.owner, e, { cat: 'ranged', dmg: Math.round(lerp(10, 5, k)), kind: 'launch', kb: [6, 7], stun: 22, power: 6, color: '#9be15d', sfx: 'fart', dir }, x, g, { hx: e.x - dir * half, hy: e.cy });
       this.confirm(r); if (r === 'hit') FX.label(e.cx, e.textY(18), 'STINKY!', '#9be15d', 20);
     }
     SFX.play('fart'); SFX.play('explosion'); FX.shake(8);
@@ -109,7 +109,7 @@ class Volleyball extends Entity {
       for (const e of g.fighters) {
         if (e.team === this.team || !e.alive || Math.abs(e.x - this.x) > 130) continue;
         if (rectsOverlap(box, e.hurtbox())) {
-          const r = Combat.hit(this.owner, e, { cat: 'ranged', dmg: 9, kind: 'launch', kb: [8, 6], stun: 24, power: 6, color: '#ffd23f', sfx: 'volley', dir }, this.x - dir * 14, g, { hx: this.x, hy: this.y });
+          const r = Combat.hit(this.owner, e, { cat: 'ranged', dmg: 10, kind: 'launch', kb: [8, 6], stun: 24, power: 6, color: '#ffd23f', sfx: 'volley', dir }, this.x - dir * 14, g, { hx: this.x, hy: this.y });
           this.confirm(r);
           if (r !== 'miss') { this.spent = 1; this.vx = -this.vx * 0.3; this.vy = -6; FX.ring(this.x, this.y, '#ffd23f', 60, 12, 5); if (r === 'hit') FX.label(e.cx, e.textY(18), 'SPIKE!', '#ffd23f', 22); break; }
         }
@@ -261,7 +261,9 @@ class Backpack extends Entity {
 
 // ============ CLAUDE: AI-controlled companion (an in-game character, no external service) ============
 class ClaudeBrain {
-  constructor(f, owner) { this.f = f; this.owner = owner; this.c = f.ctrl; this.tgt = null; this.aggroT = 0; this.punchCd = 20; this.lastAtk = null; this.stuckT = 0; this.lastX = f.x; }
+  // Claude follows The Duck and stays out of fights — until something damages Claude. Then Claude
+  // turns on that attacker and punches back right away (basic punches only), for a short while.
+  constructor(f, owner) { this.f = f; this.owner = owner; this.c = f.ctrl; this.tgt = null; this.angryT = 0; this.punchCd = 0; this.lastHp = f.hp; this.owed = 0; this.stuckT = 0; this.lastX = f.x; }
   tap(a) { this.c.release(a); this.c.press(a); }
   update(g) {
     const f = this.f, o = this.owner, c = this.c;
@@ -269,26 +271,25 @@ class ClaudeBrain {
     c.run = false; c.down = false;
     if (o.alive && f.alive) o.cd.s3 = Math.max(o.cd.s3, Math.round(o.ch.moves.s3.cd * 60)); // can't re-summon while Claude is out
     if (this.punchCd > 0) this.punchCd--;
-    if (!f.alive || !o.alive || g.phase !== 'fight') { c.mx = 0; return; }
-    // Claude joins The Duck's fight: when The Duck starts an attack, lock onto the enemy closest to The Duck
-    if (o.atk && o.atk !== this.lastAtk && o.atk.key !== 's3') {
-      this.lastAtk = o.atk;
-      const e = o.nearestEnemy(g);
-      if (e && Math.abs(e.x - o.x) < 520) { this.tgt = e; this.aggroT = 140; }
+    // took damage? -> retaliate against whoever hit Claude
+    if (f.hp < this.lastHp - 0.01) {
+      const att = f.lastAttacker;
+      if (att && att.alive && att.team !== f.team) { this.tgt = att; this.angryT = 120; this.owed = 1; this.punchCd = 0; FX.label(f.x, f.textY(10), '!', '#ffb08a', 22); }
+      if (f.state === 'hitstun' && f.hitstun > 5) f.hitstun = 5; // shrugs off light hits fast so the counter comes right away
     }
-    if (this.tgt && (!this.tgt.alive || --this.aggroT <= 0 || Math.abs(this.tgt.x - o.x) > 600)) this.tgt = null; // limited chase, leashed to The Duck
+    this.lastHp = f.hp;
+    if (!f.alive || !o.alive || g.phase !== 'fight') { c.mx = 0; return; }
+    if (this.tgt && (!this.tgt.alive || --this.angryT <= 0)) { this.tgt = null; this.owed = 0; }
     if (f.state === 'attack' || !f.canAct()) { c.mx = 0; return; }
-    let dx;
     if (this.tgt) {
-      dx = this.tgt.x - f.x;
-      if (Math.abs(dx) > 64) { c.mx = sign(dx); c.run = Math.abs(dx) > 220; }
+      const dx = this.tgt.x - f.x;
+      if (Math.abs(dx) > 70) { c.mx = sign(dx); c.run = true; }
       else {
         c.mx = 0; f.facing = sign(dx) || f.facing;
-        if (this.punchCd <= 0 && Math.abs(this.tgt.y - f.y) < 70) { this.tap('punch'); this.punchCd = 75; } // controlled attack rate: one punch every 1.25 s
+        if ((this.owed || this.punchCd <= 0) && Math.abs(this.tgt.y - f.y) < 80) { this.tap('punch'); this.owed = 0; this.punchCd = 45; }
       }
     } else {
-      const home = clamp(o.x - o.facing * 85, WORLD.wallL + 30, WORLD.wallR - 30);
-      dx = home - f.x;
+      const home = clamp(o.x - o.facing * 85, WORLD.wallL + 30, WORLD.wallR - 30), dx = home - f.x;
       if (Math.abs(dx) > 34) { c.mx = sign(dx); c.run = Math.abs(dx) > 240; } else c.mx = 0;
       if (o.y < f.y - 120 && f.grounded && Math.random() < 0.05) this.tap('jump');
     }
@@ -380,7 +381,7 @@ defChar({
 // ---------------- 7. SMILEY BOY ----------------
 defChar({
   id: 'smiley', jumpSquat: 4, name: 'Smiley Boy', role: 'Mobility / Heavy Attack / Rolling', color: '#ff7eb6', skin: '#f0c49a',
-  walk: 5.2, run: 8.8, jump: 15.2, jumps: 2, weight: 0.88, scale: 1.04, bw: 32, belly: 0.12, headR: 26,
+  walk: 5.2, run: 8.8, jump: 15.2, jumps: 2, weight: 0.82, scale: 1.04, bw: 29, belly: 0.16, headR: 26,
   blurb: 'Always laughing, always moving. The volleyball team\'s spiker pushes harder than anyone and rolls around the arena like a bowling ball.',
   stats: { power: 4, speed: 3, range: 3, control: 3, combo: 3 },
   combos: ['Punch → Punch → Double-Hand Push', 'Rolling Ball into the opponent → Double-Hand Push', 'Double-Hand Push → Volleyball Smash while they fly'],
@@ -429,7 +430,7 @@ defChar({
       name: 'Double-Hand Push', desc: 'A slow, two-handed shove with huge horizontal knockback and the highest single-hit damage in his kit. Needs to be right next to the opponent — it whiffs if they step away.',
       cd: 6, startup: 9, active: 5, recovery: 20, sfx: 'swing', cancels: ['s1'], armor: [2, 12], // braced stance: light hits don't stop the shove
       ai: { min: 20, max: 105, dy: 40 },
-      hits: [{ from: 9, to: 14, box: { x: 12, y: -132, w: 90, h: 80 }, dmg: 12, cat: 'heavy', kind: 'hit', kb: [20, 2], stun: 30, power: 8, color: '#ff7eb6', sfx: 'push', onHit: (a, e, g, r) => { if (r === 'hit') { FX.label(e.cx, e.textY(18), 'PUSH!', '#ff7eb6', 26); FX.ring(e.x, e.cy, '#ff7eb6', 80, 14, 6); } } }],
+      hits: [{ from: 9, to: 14, box: { x: 12, y: -132, w: 90, h: 80 }, dmg: 13, cat: 'heavy', kind: 'hit', kb: [20, 2], stun: 30, power: 8, color: '#ff7eb6', sfx: 'push', onHit: (a, e, g, r) => { if (r === 'hit') { FX.label(e.cx, e.textY(18), 'PUSH!', '#ff7eb6', 26); FX.ring(e.x, e.cy, '#ff7eb6', 80, 14, 6); } } }],
       begin(f) { f.vx = f.facing * 3; },
       pose: (f, t) => kf(t, [[0, {}], [7, { fa1: 30, fa2: 150, ba1: 20, ba2: 150, lean: -8, hy: 10, bfx: -22, ffx: 6 }], [9, { fa1: 92, fa2: 88, ba1: 88, ba2: 84, lean: 24, hy: 6, ffx: 34, bfx: -26, fist: 1.4 }], [16, { fa1: 92, fa2: 88, ba1: 88, ba2: 84, lean: 24, hy: 6, ffx: 34, bfx: -26, fist: 1.4 }], [36, {}]])
     },
@@ -459,7 +460,7 @@ defChar({
             const rec = d.hits.get(e.id) || { n: 0, last: -99 };
             if (rec.n >= 3 || t - rec.last < 35) continue;
             const dir = sign(e.x - f.x) || f.facing;
-            const r = Combat.hit(f, e, { cat: 'heavy', dmg: 6, kind: 'hit', kb: [9, 5], stun: 24, power: 5, color: '#ff7eb6', sfx: 'punch_smiley', dir }, f.x, g);
+            const r = Combat.hit(f, e, { cat: 'heavy', dmg: 7, kind: 'hit', kb: [9, 5], stun: 24, power: 5, color: '#ff7eb6', sfx: 'punch_smiley', dir }, f.x, g);
             if (r !== 'miss') { rec.n++; rec.last = t; d.hits.set(e.id, rec); f.vx = -dir * 4; if (r === 'hit') f.atk.confirmed = true; }
           }
           return;
@@ -477,11 +478,11 @@ defChar({
 
 // ---------------- 8. THE DUCK ----------------
 defChar({
-  id: 'duck', jumpSquat: 3, name: 'The Duck', role: 'Summoner / Heavy Projectile / Support', color: '#ffe066', skin: '#ffe066', legSkin: '#ff9f1c', feet: 'web', shoe: '#ff9f1c',
+  id: 'duck', jumpSquat: 3, name: 'The Duck', role: 'Summoner / Heavy Projectile / Support', color: '#ffe066', skin: '#c99472',
   walk: 5.1, run: 8.0, jump: 15.8, jumps: 2, weight: 1.0, scale: 0.94, bw: 28, headR: 26,
-  blurb: 'A very smug duck in a school shirt. Brings the whole family to fights, carries a backpack nobody else can lift, and has a friend called Claude.',
+  blurb: 'Glasses, crew cut and a very smug smile. Nicknamed The Duck: brings a whole duck family to fights, carries a backpack nobody else can lift, and has a friend called Claude.',
   stats: { power: 3, speed: 3, range: 5, control: 3, combo: 2 },
-  combos: ['Punch → Punch → 100 KG Backpack (point blank)', 'Duck Family Parade → follow the mother duck in → Punch string', 'Summon Claude → attack together so Claude joins in'],
+  combos: ['Punch → Punch → 100 KG Backpack (point blank)', 'Duck Family Parade → follow the mother duck in → Punch string', 'Summon Claude → fight next to Claude so anyone who hits Claude gets punched back'],
   punchCancels: ['s2', 's1'],
   punch: [
     mkPunch({ arm: 'f', startup: 4, active: 3, recovery: 9, dmg: 3, box: { x: 8, y: -116, w: 58, h: 34 }, color: '#ffe066' }),
@@ -517,7 +518,7 @@ defChar({
       pose: (f, t) => kf(t, [[0, {}], [10, { fa1: 200, fa2: 210, ba1: 195, ba2: 205, lean: -16, hy: 12 }], [14, { fa1: 95, fa2: 80, ba1: 90, ba2: 75, lean: 22, ffx: 26, bfx: -20 }], [24, { fa1: 95, fa2: 80, ba1: 90, ba2: 75, lean: 22, ffx: 26, bfx: -20 }], [32, {}]])
     },
     s3: {
-      name: 'Summon Claude', desc: 'Calls Claude, a friendly companion who follows The Duck and joins in when The Duck attacks (same damage as The Duck\'s punch, at a steady pace). Claude\'s HP is half of The Duck\'s current HP, and opponents can knock Claude out. Only one Claude at a time; the cooldown starts after Claude is gone.',
+      name: 'Summon Claude', desc: 'Calls Claude, a friendly companion who follows The Duck. Claude doesn\'t start fights: the moment something damages Claude, Claude turns on that attacker and punches back immediately (basic punches only, same damage as The Duck\'s punch). Claude\'s HP is half of The Duck\'s current HP and opponents can knock Claude out. Only one Claude at a time; the cooldown starts after Claude is gone.',
       cd: 22, startup: 28, active: 0, recovery: 14, sfx: 'summon',
       ai: { min: 0, max: 2000, dy: 2000 },
       canUse(f) { return !(f.claude && f.claude.alive); },

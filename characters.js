@@ -100,7 +100,7 @@ class Robot extends Entity {
     for (const e of g.fighters) {
       if (e.team === this.team || !e.alive || Math.abs(e.x - this.x) > 110) continue; // broad phase
       if (rectsOverlap(box, e.hurtbox())) {
-        const r = Combat.hit(this.owner, e, { cat: 'ranged', dmg: 2.3, kb: [3, 1.5], stun: 14, power: 2, color: '#3cf0ff', sfx: 'robotHit', dir: this.dir, hitstop: 2 }, this.x - this.dir * 10, g, { hx: this.x, hy: this.y - 20 });
+        const r = Combat.hit(this.owner, e, { cat: 'ranged', dmg: 2.4, kb: [3, 1.5], stun: 14, power: 2, color: '#3cf0ff', sfx: 'robotHit', dir: this.dir, hitstop: 2 }, this.x - this.dir * 10, g, { hx: this.x, hy: this.y - 20 });
         this.confirm(r); if (r !== 'miss') { this.explode(); return; }
       }
     }
@@ -502,9 +502,9 @@ defChar({
   combos: ['Punch → Punch → Belly Bump → Omelette Shots', 'Poop Tornado → Omelette Shots', 'Omelette Shots → Poop Tornado (trap them inside)'],
   punchCancels: ['s1', 's2'],
   punch: [
-    mkPunch({ arm: 'f', startup: 6, active: 3, recovery: 10, dmg: 4, box: { x: 6, y: -122, w: 64, h: 44 }, color: '#ffd23f' }),
-    mkPunch({ arm: 'b', startup: 6, active: 3, recovery: 11, dmg: 4, box: { x: 6, y: -122, w: 64, h: 44 }, color: '#ffd23f' }),
-    mkPunch({ type: 'belly', startup: 9, active: 5, recovery: 16, dmg: 6, kb: [9, 3], stun: 20, box: { x: 0, y: -115, w: 70, h: 75 }, color: '#ffd23f', lunge: 6 })
+    mkPunch({ arm: 'f', startup: 6, active: 3, recovery: 10, dmg: 3.6, box: { x: 6, y: -122, w: 64, h: 44 }, color: '#ffd23f' }),
+    mkPunch({ arm: 'b', startup: 6, active: 3, recovery: 11, dmg: 3.6, box: { x: 6, y: -122, w: 64, h: 44 }, color: '#ffd23f' }),
+    mkPunch({ type: 'belly', startup: 9, active: 5, recovery: 16, dmg: 5.5, kb: [9, 3], stun: 20, box: { x: 0, y: -115, w: 70, h: 75 }, color: '#ffd23f', lunge: 6 })
   ],
   airPunch: mkAirPunch({ color: '#ffd23f', dmg: 5, box: { x: -10, y: -90, w: 70, h: 80 } }),
   moves: {
