@@ -295,7 +295,7 @@ class Piano extends Entity {
       if (circleRect(this.x, this.y, R, hb)) {
         const d = Math.hypot(e.cx - this.x, e.cy - this.y);
         const dmg = Math.round(lerp(13, 8, clamp(d / R, 0, 1)));
-        this.confirm(Combat.hit(this.owner, e, { cat: 'ranged', dmg, kb: [11, 10], stun: 30, power: 10, kind: 'launch', color: '#ffb347', sfx: 'explosion', dir: sign(e.x - this.x) || 1 }, this.x, g));
+        this.confirm(Combat.hit(this.owner, e, { cat: 'ranged', dmg, kb: [11, 10], stun: 30, power: 10, kind: 'launch', color: '#ffb347', sfx: 'explosion', dir: sign(e.x - this.x) || 1, blockable: false }, this.x, g));
       }
     }
     SFX.play('explosion'); SFX.play('piano'); FX.shake(18);
@@ -488,7 +488,7 @@ function buttSlamLand(f, g) {
   const d = f.atk.data;
   d.phase = 'land'; d.landed = true; d.landT = f.atk.t; f.vx = 0;
   const R = 170;
-  groundSlam(f, g, f.x, R, (k, dir) => ({ dmg: Math.round(lerp(15, 8, k)), kind: 'launch', kb: [12, 11], stun: 30, power: 10, color: '#ffd23f', sfx: 'buttSlam', dir }), 150); // same shockwave height as the original slam
+  groundSlam(f, g, f.x, R, (k, dir) => ({ dmg: Math.round(lerp(15, 8, k)), kind: 'launch', kb: [12, 11], stun: 30, power: 10, color: '#ffd23f', sfx: 'buttSlam', dir, blockable: false }), 150); // same shockwave height as the original slam
   SFX.play('buttSlam'); FX.shake(22); FX.crack(f.x, f.y, 1.6); FX.ring(f.x, f.y, '#ffd23f', R + 30, 24, 10); FX.dust(f.x, f.y, 30, 3);
   for (let i = 0; i < 12; i++) FX.p({ x: f.x + rand(-60, 60), y: f.y, vx: rand(-7, 7), vy: rand(-10, -3), g: 0.5, life: 40, size: rand(5, 9), color: '#7a5434', type: 'shard', vr: 0.3, floor: true });
 }
@@ -530,7 +530,7 @@ defChar({
       pose: (f, t) => pose({ fa1: 100 + Math.sin(t * 0.8) * 30, fa2: 100, ba1: 100 - Math.sin(t * 0.8) * 30, ba2: 100, lean: Math.sin(t * 0.6) * 10, hy: 10 })
     },
     s3: {
-      name: 'Earth-Shattering Butt Slam', desc: 'Leaps high, shows a red landing marker, then drops butt-first. Huge area damage and knockback — but the marker gives everyone time to get out.',
+      name: 'Earth-Shattering Butt Slam', desc: 'Leaps high, shows a red landing marker, then drops butt-first. Huge area damage and knockback. Unblockable — but the marker gives everyone time to get out.',
       cd: 12, startup: 10, active: 40, recovery: 32, custom: true, sfx: 'bigJump',
       ai: { min: 140, max: 520 },
       begin(f, g) {
@@ -600,7 +600,7 @@ defChar({
       pose: (f, t) => kf(t, [[0, {}], [5, { fa1: 40, fa2: 60, baton: 20, lean: -6, hy: 8 }], [6, { fa1: 90, fa2: 90, baton: 217, lean: 20, ffx: 36, bfx: -28, hy: 14 }], [12, { fa1: 90, fa2: 90, baton: 217, lean: 20, ffx: 36, bfx: -28, hy: 14 }], [17, { fa1: 90, fa2: 90, baton: 34, lean: 12, ffx: 30, bfx: -24, hy: 10 }], [26, {}]])
     },
     s3: {
-      name: 'Flying Piano', desc: 'Summons a grand piano and hurls it in an arc. It explodes on contact, on the floor, or at its endpoint — big area damage.',
+      name: 'Flying Piano', desc: 'Summons a grand piano and hurls it in an arc. It explodes on contact, on the floor, or at its endpoint — big area damage. Unblockable: dodge or get out of the blast.',
       cd: 13, startup: 22, active: 2, recovery: 20, sfx: 'piano', cancels: [],
       ai: { min: 220, max: 720 },
       begin(f, g) { const p = new Piano(f, f.atk); f.atk.data.piano = p; g.entities.push(p); },
@@ -654,10 +654,10 @@ defChar({
       pose: (f, t) => kf(t, [[0, {}], [5, { ffx: 20, ffy: 40, lean: -10, hy: 2, fa1: 50, fa2: 150 }], [7, { ffx: 66, ffy: 118, bfx: -10, lean: -32, hy: -2, fa1: -20, fa2: 20, ba1: 60, ba2: 140 }], [13, { ffx: 66, ffy: 118, bfx: -10, lean: -32, hy: -2, fa1: -20, fa2: 20, ba1: 60, ba2: 140 }], [26, {}]])
     },
     s3: {
-      name: 'Palm Smash', desc: 'Swings the arm all the way back, then delivers a colossal open-palm strike with a shockwave. Biggest knockback in the game, longest wind-up; armoured against light hits just before it lands.',
+      name: 'Palm Smash', desc: 'Swings the arm all the way back, then delivers a colossal open-palm strike with a shockwave. Biggest knockback in the game, longest wind-up; armoured against light hits just before it lands. Unblockable — dodge it.',
       cd: 14, startup: 32, active: 6, recovery: 28, sfx: 'charge', cancels: [], armor: [16, 32],
       ai: { min: 30, max: 170 },
-      hits: [{ from: 32, to: 38, box: { x: 0, y: -170, w: 155, h: 170 }, dmg: 20, kind: 'launch', kb: [22, 9], stun: 30, power: 10, color: '#ff9f1c', sfx: 'palm' }],
+      hits: [{ from: 32, to: 38, box: { x: 0, y: -170, w: 155, h: 170 }, dmg: 20, kind: 'launch', kb: [22, 9], stun: 30, power: 10, color: '#ff9f1c', sfx: 'palm', blockable: false }],
       tick(f, g, t) {
         if (t === 32) {
           f.vx = f.facing * 6; FX.shake(14);

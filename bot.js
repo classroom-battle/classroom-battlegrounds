@@ -1,3 +1,6 @@
+// heavy skills that can't be blocked (bots dodge these instead)
+const UNBLOCKABLE_MOVES = new Set(['tuff:s1', 'tuff:s3', 'kung:s1', 'minipi:s3', 'omelette:s3', 'smiley:s2']);
+const UNBLOCKABLE_ENTITY = en => (typeof Piano !== 'undefined' && en instanceof Piano) || (typeof FartGrenade !== 'undefined' && en instanceof FartGrenade) || (typeof Backpack !== 'undefined' && en instanceof Backpack);
 // ===== BOTS: spacing, threat reaction (dodge/block), skill selection, combo routes =====
 const BOT_LEVELS = {
   dummy: null,
@@ -111,12 +114,12 @@ class Bot {
       const m = e.atk.m, range = ((m.ai && m.ai.max) || 110) + 40;
       const facingMe = sign(f.x - e.x) === e.facing;
       if (Math.abs(e.x - f.x) < range && (facingMe || m.ai) && e.atk.t <= (m.startup || 6) + 2)
-        return { id: e.atk, blockable: !(e.atk.key === 's1' && (e.ch.id === 'tuff' || e.ch.id === 'kung')) && !(e.atk.key === 's3' && e.ch.id === 'minipi'), dodgeDir: -sign(e.x - f.x) };
+        return { id: e.atk, blockable: !UNBLOCKABLE_MOVES.has(e.ch.id + ':' + e.atk.key), dodgeDir: -sign(e.x - f.x) };
     }
     for (const en of g.entities) {
       if (en.team === f.team || en.dead) continue;
-      if (en instanceof LandingMarker && Math.abs(en.x - f.x) < 200) return { id: en, blockable: true, dodgeDir: sign(f.x - en.x) || 1 };
-      if (en.vx !== undefined && Math.abs(en.x - f.x) < 200 && sign(f.x - en.x) === sign(en.vx || 0)) return { id: en, blockable: true, dodgeDir: sign(en.vx) };
+      if (en instanceof LandingMarker && Math.abs(en.x - f.x) < 200) return { id: en, blockable: false, dodgeDir: sign(f.x - en.x) || 1 };
+      if (en.vx !== undefined && Math.abs(en.x - f.x) < 200 && sign(f.x - en.x) === sign(en.vx || 0)) return { id: en, blockable: !UNBLOCKABLE_ENTITY(en), dodgeDir: sign(en.vx) };
     }
     return null;
   }

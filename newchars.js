@@ -66,7 +66,7 @@ class FartGrenade extends Entity {
       const dx = e.x - x, half = e.ch.hurtW / 2;
       if (Math.abs(dx) - half > R || Math.abs(e.cy - y) > 150) continue;
       const k = clamp(Math.abs(dx) / R, 0, 1), dir = Math.abs(dx) < 1 ? this.owner.facing : sign(dx);
-      const r = Combat.hit(this.owner, e, { cat: 'ranged', dmg: Math.round(lerp(10, 5, k)), kind: 'launch', kb: [6, 7], stun: 22, power: 6, color: '#9be15d', sfx: 'fart', dir }, x, g, { hx: e.x - dir * half, hy: e.cy });
+      const r = Combat.hit(this.owner, e, { cat: 'ranged', dmg: Math.round(lerp(10, 5, k)), kind: 'launch', kb: [6, 7], stun: 22, power: 6, color: '#9be15d', sfx: 'fart', dir, blockable: false }, x, g, { hx: e.x - dir * half, hy: e.cy });
       this.confirm(r); if (r === 'hit') FX.label(e.cx, e.textY(18), 'STINKY!', '#9be15d', 20);
     }
     SFX.play('fart'); SFX.play('explosion'); FX.shake(8);
@@ -231,7 +231,7 @@ class Backpack extends Entity {
         for (const e of g.fighters) {
           if (e.team === this.team || !e.alive || Math.abs(e.x - this.x) > 140) continue;
           if (rectsOverlap(box, e.hurtbox())) {
-            const r = Combat.hit(this.owner, e, { cat: 'heavy', dmg: 11, kind: 'launch', kb: [13, 8], stun: 28, power: 9, hitstop: 9, color: '#8b5cf6', sfx: 'thud', dir }, this.x - dir * 20, g, { hx: this.x, hy: this.y });
+            const r = Combat.hit(this.owner, e, { cat: 'heavy', dmg: 11, kind: 'launch', kb: [13, 8], stun: 28, power: 9, hitstop: 9, color: '#8b5cf6', sfx: 'thud', dir, blockable: false }, this.x - dir * 20, g, { hx: this.x, hy: this.y });
             this.confirm(r);
             if (r !== 'miss') { this.spent = 1; this.vx = -dir * 2; this.vy = -5; FX.shake(10); FX.ring(this.x, this.y, '#c4b5fd', 90, 16, 7); if (r === 'hit') FX.label(e.cx, e.textY(18), '100 KG!', '#c4b5fd', 26); break; }
           }
@@ -361,7 +361,7 @@ defChar({
       }
     },
     s3: {
-      name: 'Fart Grenade', desc: 'Lobs a fart grenade at the opponent. It bursts on contact or where it lands, hitting everyone in a wide stink cloud (more damage near the centre). Block it or dodge out of the cloud.',
+      name: 'Fart Grenade', desc: 'Lobs a fart grenade at the opponent. It bursts on contact or where it lands, hitting everyone in a wide stink cloud (more damage near the centre). You can\'t block a smell — dodge or get out of the cloud.',
       cd: 9, startup: 14, active: 0, recovery: 18, sfx: 'swing', cancels: ['punch'],
       ai: { min: 120, max: 620, dy: 160 },
       tick(f, g, t) {
@@ -427,10 +427,10 @@ defChar({
       }
     },
     s2: {
-      name: 'Double-Hand Push', desc: 'A slow, two-handed shove with huge horizontal knockback and the highest single-hit damage in his kit. Needs to be right next to the opponent — it whiffs if they step away.',
+      name: 'Double-Hand Push', desc: 'A slow, two-handed shove with huge horizontal knockback and the highest single-hit damage in his kit. Unblockable, but needs to be right next to the opponent — it whiffs if they step away.',
       cd: 6, startup: 9, active: 5, recovery: 20, sfx: 'swing', cancels: ['s1'], armor: [2, 12], // braced stance: light hits don't stop the shove
       ai: { min: 20, max: 105, dy: 40 },
-      hits: [{ from: 9, to: 14, box: { x: 12, y: -132, w: 90, h: 80 }, dmg: 13, cat: 'heavy', kind: 'hit', kb: [20, 2], stun: 30, power: 8, color: '#ff7eb6', sfx: 'push', onHit: (a, e, g, r) => { if (r === 'hit') { FX.label(e.cx, e.textY(18), 'PUSH!', '#ff7eb6', 26); FX.ring(e.x, e.cy, '#ff7eb6', 80, 14, 6); } } }],
+      hits: [{ from: 9, to: 14, box: { x: 12, y: -132, w: 90, h: 80 }, dmg: 13, cat: 'heavy', kind: 'hit', kb: [20, 2], stun: 30, power: 8, color: '#ff7eb6', sfx: 'push', blockable: false, onHit: (a, e, g, r) => { if (r === 'hit') { FX.label(e.cx, e.textY(18), 'PUSH!', '#ff7eb6', 26); FX.ring(e.x, e.cy, '#ff7eb6', 80, 14, 6); } } }],
       begin(f) { f.vx = f.facing * 3; },
       pose: (f, t) => kf(t, [[0, {}], [7, { fa1: 30, fa2: 150, ba1: 20, ba2: 150, lean: -8, hy: 10, bfx: -22, ffx: 6 }], [9, { fa1: 92, fa2: 88, ba1: 88, ba2: 84, lean: 24, hy: 6, ffx: 34, bfx: -26, fist: 1.4 }], [16, { fa1: 92, fa2: 88, ba1: 88, ba2: 84, lean: 24, hy: 6, ffx: 34, bfx: -26, fist: 1.4 }], [36, {}]])
     },
@@ -503,7 +503,7 @@ defChar({
       pose: (f, t) => kf(t, [[0, {}], [8, { fa1: 150, fa2: 170, ba1: 150, ba2: 170, hy: 6 }], [12, { fa1: 100, fa2: 70, ba1: 60, ba2: 40, lean: 14, ffx: 18 }], [28, {}]])
     },
     s2: {
-      name: '100 KG Backpack', desc: 'Hurls a 100 kg school bag — on the ground or in the air. Hold Up to lob it higher, Down to throw it flatter. Heavy gravity, huge damage and knockback; it can be blocked or dodged.',
+      name: '100 KG Backpack', desc: 'Hurls a 100 kg school bag — on the ground or in the air. Hold Up to lob it higher, Down to throw it flatter. Heavy gravity, huge damage and knockback. Unblockable — dodge or jump it.',
       cd: 9, startup: 14, active: 0, recovery: 18, sfx: 'swing', cancels: ['punch'],
       ai: { min: 60, max: 420, dy: 120 },
       tick(f, g, t) {
