@@ -21,6 +21,8 @@ function mkPunch(o) {
     Object.assign(wind, { lean: 18, fa1: -30, ba1: -30, hy: 8 }); Object.assign(ext, { lean: -26, fa1: -50, fa2: -30, ba1: -60, ba2: -40, ffx: 32, bfx: -8, hy: 2 });
   } else if (o.type === 'knee') {
     Object.assign(wind, { hy: 8, lean: 6 }); Object.assign(ext, { ffx: 34, ffy: 52, lean: -4, hy: -6, fa1: 40, fa2: 150, ba1: -30, ba2: 10 });
+  } else if (o.type === 'kick') { // short front kick (THE FOOTBALLER's toe poke)
+    Object.assign(wind, { ik: 0, fl1: -30, fl2: -55, bl1: 0, bl2: 0, lean: -2, hy: 2 }); Object.assign(ext, { ik: 0, fl1: 80, fl2: 70, bl1: -4, bl2: 0, lean: -16, fa1: -30, fa2: -10, ba1: 50, ba2: 30, hy: 4 });
   } else if (o.type === 'baton') {
     Object.assign(wind, { fa1: 140, fa2: 170, baton: 40 }); Object.assign(ext, { fa1: 95, fa2: 85, baton: o.reach || 60, lean: 12, ffx: 24 });
   } else if (o.type === 'batonUp') {

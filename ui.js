@@ -2,7 +2,8 @@
 const SHORT = {
   minipi: ['Robots', 'Stomp', 'Arm Crush'], omelette: ['Omelette', 'Tornado', 'Butt Slam'],
   conductor: ['Circle', 'Stab', 'Piano'], tuff: ['Heavy', 'Neck Kick', 'Palm'], kung: ['Ground & Pound', 'Side Kick', 'Rapid'],
-  gramps: ['Exams', 'Sweaty Hand', 'Fart Bomb'], smiley: ['Volley', 'Push', 'Roll'], duck: ['Ducks', 'Backpack', 'Claude']
+  gramps: ['Exams', 'Sweaty Hand', 'Fart Bomb'], smiley: ['Volley', 'Push', 'Roll'], duck: ['Ducks', 'Backpack', 'Claude'],
+  footballer: ['Auto Shot', 'Backheel', 'Fire Shot']
 };
 const TB_KEYS = ['s1', 's2', 's3', 'dodge', 'punch'];
 const $ = s => document.querySelector(s);
@@ -209,7 +210,7 @@ const UI = {
       const row = document.createElement('div'); row.className = 'rrow' + cls;
       for (const id of ids) {
         const ch = CHARS[id];
-        const b = document.createElement('button'); b.className = 'pc'; b.dataset.id = id;
+        const b = document.createElement('button'); b.className = 'pc' + (ch.name.length > 12 ? ' longname' : ''); b.dataset.id = id;
         b.innerHTML = `<canvas width="160" height="160"></canvas><span></span><em></em><i class="badge"></i>`;
         b.querySelector('span').textContent = ch.name; b.querySelector('em').textContent = ch.role;
         b.setAttribute('aria-label', ch.name + ', ' + ch.role);
@@ -219,7 +220,7 @@ const UI = {
       }
       if (cls) {
         const b = document.createElement('button'); b.className = 'pc rand'; b.id = 'randCard';
-        b.innerHTML = `<div class="q">?</div><span>RANDOM</span><em>Any of the 8</em>`;
+        b.innerHTML = `<div class="q">?</div><span>RANDOM</span><em>Any of the ${CHAR_ORDER.length}</em>`;
         b.setAttribute('aria-label', 'Random character');
         b.addEventListener('click', () => this.randomPick());
         row.appendChild(b);
@@ -228,7 +229,7 @@ const UI = {
     }
     this.prev = { f: null, t: 0, seq: [], i: 0 };
   },
-  // RANDOM: every one of the eight has exactly a 1/8 chance. A short shuffle, then the result is shown
+  // RANDOM: every playable character (all of CHAR_ORDER) has exactly the same 1/N chance. A short shuffle, then the result is shown
   // and focused so the player can see who they got before confirming with Select.
   randomPick() {
     if (this.shuf) return;
@@ -347,6 +348,7 @@ const UI = {
     if (id === 'kung' && k === 's3') Object.assign(a.data, { lastT: t - (t % 5), arm: Math.floor(t / 5) % 2 });
     if (id === 'gramps' && k === 's2') Object.assign(a.data, t < 26 ? { phase: 'rush' } : { phase: 'end', pt: t - 26 });
     if (id === 'smiley' && k === 's1') f.vy = t < 6 ? 0 : t < 22 ? -4 : 4;
+    if (id === 'footballer' && k === 's2') Object.assign(a.data, t < 30 ? { phase: 'dash' } : { phase: 'heel', kt: 30 });
   },
   drawPreview() {
     const cv = $('#prevCanvas'); if (!cv || this.screen !== 'select' || !this.prev.f) return;

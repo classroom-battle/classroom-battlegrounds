@@ -195,6 +195,7 @@ const G = {
       if (!a.alive || !b.alive || a.state === 'dodge' || b.state === 'dodge' || a.state === 'grabbed' || b.state === 'grabbed' || a.state === 'pinned' || b.state === 'pinned') continue;
       if (Math.abs(a.y - b.y) > 60) continue;
       if (a.team === b.team && (a.summon || b.summon)) continue; // a companion can slip past its own team
+      if (a.passThru || b.passThru) continue; // THE FOOTBALLER's Backheel Breaker dribbles past bodies
       const min = (a.ch.hurtW + b.ch.hurtW) * 0.72, d = b.x - a.x;
       if (Math.abs(d) < min) {
         const push = (min - Math.abs(d)) * 0.5, s = d === 0 ? (a.id < b.id ? 1 : -1) : sign(d);

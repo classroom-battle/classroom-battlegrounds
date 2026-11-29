@@ -86,6 +86,11 @@ const SFX = (() => {
     roll: () => { noise(0.35, 0.18, 400, 'lowpass'); tone(90, 0.3, 'triangle', 0.08, 70); },
     quack: () => { tone(620, 0.09, 'sawtooth', 0.08, 420); tone(560, 0.09, 'sawtooth', 0.07, 380, 0.11); },
     thud: () => { tone(50, 0.5, 'sine', 0.8, 25); noise(0.4, 0.6, 350); },
+    // Update 04: THE FOOTBALLER
+    punch_footballer: () => { tone(760, 0.05, 'triangle', 0.09, 420); noise(0.06, 0.22, 2400); },
+    kick: () => { tone(180, 0.09, 'sine', 0.45, 70); noise(0.07, 0.3, 1500, 'bandpass'); },
+    fireshot: () => { tone(120, 0.35, 'sawtooth', 0.12, 50); noise(0.4, 0.45, 900); tone(200, 0.12, 'sine', 0.5, 60); },
+    whoosh: () => noise(0.22, 0.2, 1200, 'bandpass', 0, 0.9),
     summon: () => { [392, 523, 659, 784].forEach((f, i) => tone(f, 0.18, 'triangle', 0.08, null, i * 0.07)); }
   };
   function play(name) { try { if (lib[name]) lib[name](); } catch (e) {} }

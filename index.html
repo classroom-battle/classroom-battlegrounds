@@ -58,7 +58,9 @@ h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance}
 .sel-wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;align-items:start}
 .roster{display:grid;gap:8px}
 .rrow{display:grid;grid-template-columns:repeat(5,minmax(58px,1fr));gap:8px}
-.rrow.new{grid-template-columns:repeat(4,calc((100% - 32px) / 5));justify-content:center}
+.rrow.new{grid-template-columns:repeat(4,minmax(58px,1fr)) minmax(58px,1fr);column-gap:8px}
+.rrow.new .pc.rand{margin-left:6px}
+.rrow.new .pc.rand::before{content:'';position:absolute;left:-10px;top:8%;bottom:8%;border-left:2px dashed rgba(255,255,255,.28)}
 .rlabel{font-size:11px;font-weight:800;letter-spacing:.08em;opacity:.7;text-transform:uppercase;margin:2px 2px -4px}
 .pc em{display:block;font-style:normal;font-size:clamp(9px,1.3vmin,11px);opacity:.75;line-height:1.1;margin-top:1px;min-height:2.2em}
 .pc.rand{background:repeating-linear-gradient(135deg,#3b2a6e 0 10px,#2f2260 10px 20px);border:3px dashed var(--gold)}
@@ -70,6 +72,7 @@ h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance}
 .pc canvas{width:100%;aspect-ratio:1;display:block}
 .pc span{font-weight:800;font-size:clamp(11px,1.8vmin,15px);display:block;line-height:1.1;margin-top:2px}
 .pc.sel{border-color:var(--gold)}
+.pc.longname span{font-size:clamp(9.5px,1.55vmin,14px);letter-spacing:-.02em}
 .pc .badge{position:absolute;top:4px;left:4px;font-size:11px;font-weight:800;border-radius:8px;padding:0 6px}
 .preview{position:relative;background:linear-gradient(#3d2f6e,#2a1d4e);border-radius:16px;height:clamp(150px,30vmin,260px);margin-top:10px;overflow:hidden}
 .preview canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -371,6 +374,7 @@ kbd{background:#120a24;border-radius:6px;padding:1px 7px;font:700 13px "Baloo 2"
 <script src="characters.js"></script>
 <script src="bot.js"></script>
 <script src="newchars.js"></script>
+<script src="footballer.js"></script>
 <script src="net.js"></script>
 <script src="game.js"></script>
 <script src="ui.js"></script>

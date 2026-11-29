@@ -69,6 +69,9 @@ const FX = {
       this.ring(x, y, id === 'smiley' ? '#ff7eb6' : '#d97757', 40, 10, 4);
     } else if (id === 'duck') { // feathers
       for (let i = 0; i < 4; i++) { const p = this.spawn('shard', x, y, dir * rand(0.5, 3), -rand(1, 4), 34, 6, i % 2 ? '#fff6c8' : '#ffe066', 0.08, 0.95, 2); if (p) p.vr = 0.15; }
+    } else if (id === 'footballer') { // grass flecks + a blue swoosh ring
+      this.ring(x, y, '#39a0ff', 34, 8, 3);
+      for (let i = 0; i < 4; i++) this.spawn('dot', x, y, dir * rand(1, 4), rand(-4, -1), 20, rand(2, 3.5), i % 2 ? '#5fd36a' : '#2fa84f', 0.3, 0.96, 2);
     } else if (id === 'kung') { // speed lines
       for (let i = 0; i < 5; i++) this.spawn('spark', x - dir * 30, y + rand(-22, 22), dir * rand(10, 16), 0, 7, 2, '#c8ffe0', 0, 0.9, 2);
     }

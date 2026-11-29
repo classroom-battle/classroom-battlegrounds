@@ -13,7 +13,7 @@ const NET_CONFIG = {
   url: 'https://eyzilosuvodwfiycvooy.supabase.co',
   key: 'sb_publishable_e3hiswtX_wfuaChB596FJg_q1kFijd4' // publishable key: designed to be public
 };
-const NET_VERSION = 2; // 2: eight characters + summoned companions
+const NET_VERSION = 3; // 3: nine characters (THE FOOTBALLER)
 const NET_TIMEOUT = 6000;           // ms without messages before a player counts as disconnected
 const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I / O (easily confused with 1 / 0)
 
@@ -71,7 +71,7 @@ function primitives(obj, skip) {
   return o;
 }
 const ENTITY_SKIP = { owner: 1, atkRef: 1, _r: 1, grads: 1, target: 1, tagged: 1, hits: 1, counts: 1, atk: 1, _nid: 1, px: 1, py: 1, rx: 1, ry: 1 };
-const ENTITY_KINDS = () => ({ Robot, OmeletteShot, PoopTornado, LandingMarker, MusicCircle, Piano, ExamPaper, FartGrenade, GasCloud, Volleyball, RollAura, DuckParade, Backpack });
+const ENTITY_KINDS = () => ({ Robot, OmeletteShot, PoopTornado, LandingMarker, MusicCircle, Piano, ExamPaper, FartGrenade, GasCloud, Volleyball, RollAura, DuckParade, Backpack, FootBall });
 
 const Net = {
   active: false, role: null, room: null, pid: Math.random().toString(36).slice(2, 10),

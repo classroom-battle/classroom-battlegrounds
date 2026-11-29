@@ -293,6 +293,40 @@ const HEADS = {
     nose(ctx, R, 0.88, 0.2);
     mouth(ctx, R, 'smirk', expr, 0.46, 0.52);
   },
+  // 9. THE FOOTBALLER — the classmate's own face: thick, fluffy black hair with a long, piece-y fringe down to the
+  // brows, hair over the tops of the ears, narrow smiling crescent eyes, a calm closed-mouth smile and a small cheek mole
+  footballer(ctx, R, expr) {
+    const skin = '#ecc19c', hair = '#15110f';
+    ctx.fillStyle = hair; // back volume
+    ctx.beginPath(); ctx.ellipse(-R * 0.16, -R * 0.2, R * 1.02, R * 0.98, 0, 0, 7); ctx.fill();
+    faceBase(ctx, R, skin, 0.9, 1.06);
+    ear(ctx, R, skin, 1.12, -0.36);
+    // fluffy top + fringe: big rounded crown, piece-y strands falling over the forehead to the brow line
+    ctx.fillStyle = hair; ctx.strokeStyle = hair; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-R * 1.08, R * 0.2);
+    ctx.quadraticCurveTo(-R * 1.25, -R * 0.75, -R * 0.55, -R * 1.12);
+    ctx.quadraticCurveTo(-R * 0.1, -R * 1.38, R * 0.42, -R * 1.18);
+    ctx.quadraticCurveTo(R * 1.05, -R * 0.98, R * 1.04, -R * 0.42);
+    // fringe tips (left to right as seen from the front of the face)
+    const tips = [[0.98, -0.22], [0.86, -0.38], [0.76, -0.16], [0.62, -0.36], [0.5, -0.14], [0.36, -0.34], [0.22, -0.12], [0.08, -0.32], [-0.06, -0.12], [-0.2, -0.3], [-0.32, -0.04]];
+    for (const [x, y] of tips) ctx.lineTo(R * x, R * y);
+    ctx.quadraticCurveTo(-R * 0.4, R * 0.0, -R * 0.42, R * 0.12); // hair over the top of the ear
+    ctx.quadraticCurveTo(-R * 0.5, -R * 0.18, -R * 0.64, -R * 0.12);
+    ctx.lineTo(-R * 0.78, R * 0.34); ctx.lineTo(-R * 0.94, R * 0.3);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 1.6; // soft shine strands
+    ctx.beginPath(); ctx.moveTo(-R * 0.5, -R * 0.95); ctx.quadraticCurveTo(-R * 0.1, -R * 1.15, R * 0.3, -R * 1.02); ctx.moveTo(-R * 0.2, -R * 0.78); ctx.quadraticCurveTo(R * 0.2, -R * 0.9, R * 0.55, -R * 0.72); ctx.stroke();
+    brows(ctx, R, 2.2, expr === 'angry', -0.2, 0.42, 0.2);
+    eyes(ctx, R, 'smile', expr, 0.02, 0.42, 0.2);
+    ctx.fillStyle = 'rgba(230,120,100,.22)'; ctx.beginPath(); ctx.arc(R * 0.72, R * 0.3, R * 0.13, 0, 7); ctx.fill();
+    ctx.fillStyle = '#5a3a2c'; ctx.beginPath(); ctx.arc(R * 0.3, R * 0.42, R * 0.035, 0, 7); ctx.fill(); // small cheek mole
+    nose(ctx, R, 0.92, 0.2);
+    if (expr === 'normal' || expr === 'happy') { // calm closed-mouth smile
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.3; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(R * 0.26, R * 0.5); ctx.quadraticCurveTo(R * 0.48, R * 0.64, R * 0.7, R * 0.46); ctx.stroke();
+    } else mouth(ctx, R, 'smirk', expr, 0.47, 0.54);
+  },
   // Companion summoned by The Duck — an original friendly helper with a terracotta beanie
   claude(ctx, R, expr) {
     const skin = '#f2c9a8';
@@ -372,9 +406,17 @@ function drawBody(ctx, ch, P, o = {}) {
     }
     // sock + shoe
     const sx = r.ex - Math.sin(ang) * 9, sy = r.ey - Math.cos(ang) * 9;
-    ctx.strokeStyle = UNIFORM.sock; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(r.ex, r.ey); ctx.stroke();
+    if (ch.sock) { // long football socks up the shin, with a white band
+      const kx = r.ex - Math.sin(ang) * 30, ky = r.ey - Math.cos(ang) * 30, bx = r.ex - Math.sin(ang) * 24, by = r.ey - Math.cos(ang) * 24;
+      ctx.strokeStyle = ch.sock; ctx.lineWidth = 15; ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(r.ex, r.ey); ctx.stroke();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 15; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + Math.sin(ang) * 3, by + Math.cos(ang) * 3); ctx.stroke();
+    } else { ctx.strokeStyle = UNIFORM.sock; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(r.ex, r.ey); ctx.stroke(); }
     ctx.fillStyle = ch.shoe || UNIFORM.shoe; ctx.strokeStyle = INK; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(r.ex + 6, r.ey + 2, 12, 6, 0, 0, 7); ctx.fill(); ctx.stroke();
+    if (ch.studs) { // football boots: coloured stripe + studs
+      ctx.strokeStyle = ch.sock || '#39a0ff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(r.ex - 2, r.ey - 2); ctx.lineTo(r.ex + 10, r.ey + 3); ctx.stroke();
+      ctx.fillStyle = INK; for (const k of [-3, 4, 11]) ctx.fillRect(r.ex + k, r.ey + 7, 3, 3);
+    }
   };
   const drawArm = (front, a1, a2) => {
     const ox = shx + (front ? 3 : -3), oy = shy + 4;
