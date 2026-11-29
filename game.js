@@ -311,13 +311,16 @@ const G = {
   },
   drawNameTags(ctx, fs) {
     const tags = this.layoutTags(fs);
+    const arrowOn = this.phase !== 'result' && this.phase !== 'ko' && this.phase !== 'menu';
     ctx.font = '800 15px "Baloo 2", system-ui, sans-serif';
     for (let i = 0; i < tags.length; i++) {
       const t = tags[i], f = t.f, label = /^P\d$/.test(f.tag) ? f.tag : f.name;
       t.w = this.textBox(ctx, label).w + 18;
       for (let j = 0; j < i; j++) { const o = tags[j]; if (Math.abs(o.x - t.x) < Math.max(o.w, 56) / 2 + Math.max(t.w, 56) / 2 + 6 && Math.abs(o.y - t.y) < 40) t.y = o.y - 42; } // clear the pill + its mini HP bar
-      f.tagTop = t.y - 30; // floating combat text starts above this
+      const mine = f.human && !f.summon && arrowOn; // UPDATE 05: yellow arrow over the fighter this device controls
+      f.tagTop = t.y - (mine ? 64 : 30); // floating combat text starts above this (and above the arrow)
       if (!this.onScreen(t.x, t.y, 80)) continue;
+      if (mine) this.drawPlayerArrow(ctx, t.x, t.y - 36 + Math.sin(performance.now() * 0.0055) * 3);
       const ph = 20, py = t.y - 15; // pill: 20 tall, its centre is the text centre
       ctx.fillStyle = TEAM_COLORS[f.team]; ctx.globalAlpha = 0.92;
       this.pill(ctx, t.x - t.w / 2, py, t.w, ph, 10); ctx.fill();
@@ -331,6 +334,14 @@ const G = {
     }
   },
 
+  // Downward yellow arrow; (x, tipY) = tip, which sits just above the name tag's HP / guard bars.
+  drawPlayerArrow(ctx, x, tipY) {
+    ctx.beginPath();
+    ctx.moveTo(x, tipY); ctx.lineTo(x - 14, tipY - 14); ctx.lineTo(x - 6, tipY - 14); ctx.lineTo(x - 6, tipY - 26);
+    ctx.lineTo(x + 6, tipY - 26); ctx.lineTo(x + 6, tipY - 14); ctx.lineTo(x + 14, tipY - 14); ctx.closePath();
+    ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(42,26,20,.85)'; ctx.stroke(); // dark outline for contrast
+    ctx.fillStyle = '#ffd23f'; ctx.fill();
+  },
   // ---- HUD layout (HUD units; scaled by k). Left side is mirrored for team 1. ----
   hudLayout(VW) {
     const L = { M: 14, R: 32, ring: 4 };
