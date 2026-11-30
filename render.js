@@ -382,6 +382,7 @@ function limb(ctx, x, y, a1, a2, l1, l2, w, c1, c2, split = 0.55) {
 const UNIFORM = { shirt: '#fbfbf8', shirtShade: '#dfe4ea', shorts: '#1f2a4d', sock: '#ffffff', shoe: '#151515', belt: '#3b2a1f', tag: '#1d3d8f' };
 
 function drawBody(ctx, ch, P, o = {}) {
+  if (o.big && ch.cottonForm) return drawCottonForm(ctx, ch, P, o); // MamyPoko's full transformation
   // ctx is already translated to feet & flipped for facing. Units are pre-scale.
   const s = ch.scale;
   ctx.save(); ctx.scale(s, s);
