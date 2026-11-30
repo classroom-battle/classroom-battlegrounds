@@ -596,7 +596,7 @@ defChar({
       name: 'Conductor Stab', desc: 'The baton shoots out into a thin lance. Fast with good reach, but only hits in a straight line at chest height.',
       cd: 5, startup: 6, active: 6, recovery: 14, sfx: 'stab', cancels: ['s3', 's1', 'punch'],
       ai: { min: 70, max: 225, dy: 40 },
-      hits: [{ from: 6, to: 12, box: { x: 20, y: -116, w: 212, h: 24 }, dmg: 7, kb: [7, 2], stun: 24, power: 5, color: '#fff3b0', sfx: 'stab' }],
+      hits: [{ from: 6, to: 12, box: { x: 20, y: -116, w: 212, h: 24 }, dmg: 7.5, kb: [7, 2], stun: 24, power: 5, color: '#fff3b0', sfx: 'stab' }],
       begin(f) { f.vx = f.facing * 5; },
       tick(f, g, t) { if (t === 6) { for (let i = 0; i < 6; i++) FX.p({ x: f.x + f.facing * (40 + i * 30), y: f.y - 104, vx: f.facing * 3, life: 10, size: 2, color: '#fff3b0', type: 'spark' }); } },
       pose: (f, t) => kf(t, [[0, {}], [5, { fa1: 40, fa2: 60, baton: 20, lean: -6, hy: 8 }], [6, { fa1: 90, fa2: 90, baton: 217, lean: 20, ffx: 36, bfx: -28, hy: 14 }], [12, { fa1: 90, fa2: 90, baton: 217, lean: 20, ffx: 36, bfx: -28, hy: 14 }], [17, { fa1: 90, fa2: 90, baton: 34, lean: 12, ffx: 30, bfx: -24, hy: 10 }], [26, {}]])
@@ -752,7 +752,7 @@ defChar({
       name: 'Side Kick', desc: 'A powerful side kick to the body that stuns and pushes the opponent back. Cancels into Ground and Pound or Rapid Punches.',
       cd: 4, startup: 8, active: 4, recovery: 12, sfx: 'swing', cancels: ['s1', 's3', 'punch'],
       ai: { min: 30, max: 125, dy: 40 },
-      hits: [{ from: 8, to: 12, box: { x: 18, y: -112, w: 84, h: 46 }, dmg: 7, kind: 'stun', stun: 32, kb: [12, 0], power: 6, color: '#4dff9a', sfx: 'kick' }],
+      hits: [{ from: 8, to: 12, box: { x: 18, y: -112, w: 84, h: 46 }, dmg: 8, kind: 'stun', stun: 32, kb: [12, 0], power: 6, color: '#4dff9a', sfx: 'kick' }],
       begin(f) { f.vx = f.facing * 4; },
       pose: (f, t) => kf(t, [[0, {}], [6, { ffx: 10, ffy: 50, lean: -6, hy: 4 }], [8, { ffx: 82, ffy: 74, bfx: -14, lean: -30, hy: 2, fa1: -10, fa2: 30, ba1: 70, ba2: 150 }], [14, { ffx: 82, ffy: 74, bfx: -14, lean: -30, hy: 2, fa1: -10, fa2: 30, ba1: 70, ba2: 150 }], [24, {}]])
     },
@@ -773,7 +773,7 @@ defChar({
             const box = f.box({ x: 8, y: -134 + (d.n % 3) * 10, w: 78, h: 46 });
             if (Settings.hitboxes) g.debugBox(box);
             for (const e of f.enemies(g)) if (rectsOverlap(box, e.hurtbox())) {
-              const r = Combat.hit(f, e, { cat: 'multi', dmg: 1.5, kind: 'hit', kb: [2.4, 0], stun: 12, power: 1.5, color: '#4dff9a', sfx: 'punch_kung', hitstop: 1 }, f.x, g);
+              const r = Combat.hit(f, e, { cat: 'multi', dmg: 1.7, kind: 'hit', kb: [2.4, 0], stun: 12, power: 1.5, color: '#4dff9a', sfx: 'punch_kung', hitstop: 1 }, f.x, g);
               if (r === 'hit') f.atk.confirmed = true;
             }
             FX.p({ x: f.x + f.facing * rand(50, 85), y: f.y - rand(100, 135), vx: f.facing * 3, life: 6, size: 9, color: 'rgba(77,255,154,.7)' });

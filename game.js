@@ -310,7 +310,7 @@ const G = {
     const tags = this._tags || (this._tags = []); tags.length = 0;
     for (const f of fs) {
       if (f.state === 'ko' && f.grounded) continue;
-      const y = f.y - f.height - 26 + (f.state === 'knockdown' ? f.height - 30 : 0);
+      const y = f.y - f.height - 26 - (f.ch.hatH && !(f.ch.guard && f.hatOff > 0) ? f.ch.hatH : 0) + (f.state === 'knockdown' ? f.height - 30 : 0); // tall hats (chef's toque, Yangzi's plume) push the tag up
       tags.push({ f, x: f.x, y, w: 0 });
     }
     tags.sort((a, b) => b.y - a.y);

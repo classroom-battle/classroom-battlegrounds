@@ -13,10 +13,10 @@ const _fontCache = new Map();
 const fontPx = (size, weight = 900) => { const k = weight * 1000 + Math.round(size); let f = _fontCache.get(k); if (!f) { f = `${weight} ${Math.round(size)}px "Baloo 2", system-ui, sans-serif`; _fontCache.set(k, f); } return f; };
 
 const FX = {
-  parts: [], pool: [], rings: [], cracks: [], texts: [], shakeAmt: 0, flash: 0, view: null,
+  parts: [], pool: [], rings: [], cracks: [], texts: [], marks: [], shakeAmt: 0, flash: 0, view: null,
   clear() {
     for (const p of this.parts) this.pool.push(p);
-    this.parts.length = 0; this.rings.length = 0; this.cracks.length = 0; this.texts.length = 0; this.shakeAmt = 0; this.flash = 0;
+    this.parts.length = 0; this.rings.length = 0; this.cracks.length = 0; this.texts.length = 0; this.marks.length = 0; this.shakeAmt = 0; this.flash = 0;
   },
   shake(a) { if (Settings.shake) this.shakeAmt = Math.max(this.shakeAmt, a); },
   // low-level spawn with positional args (no temporary object)
@@ -44,6 +44,8 @@ const FX = {
   dust(x, y, n = 8, spread = 1) {
     for (let i = 0; i < n; i++) this.spawn('puff', x + rand(-15, 15) * spread, y - 4, rand(-3, 3) * spread, rand(-2.5, -0.5), randi(20, 40), rand(6, 14), 'rgba(190,170,140,', 0, 0.92, 1);
   },
+  // floor range marker for area attacks (telegraphs exactly how far a wind-up will reach); capped, no allocation churn
+  mark(x, y, r, color = '#fff', life = 20) { if (this.marks.length < 12) this.marks.push({ x, y, r, color, life, max: life }); },
   ring(x, y, color = '#fff', maxR = 80, life = 18, width = 6) { if (this.rings.length < 40) this.rings.push({ x, y, r: 4, maxR, life, max: life, color, width }); },
   impact(x, y, power, color) {
     this.sparks(x, y, color, 6 + power * 2, 5 + power * 1.2);
@@ -109,12 +111,18 @@ const FX = {
     if (this.pool.length > 900) this.pool.length = 900;
     w = 0; for (const r of this.rings) { r.life--; r.r += (r.maxR - r.r) * 0.25; if (r.life > 0) this.rings[w++] = r; } this.rings.length = w;
     w = 0; for (const c of this.cracks) { if (--c.life > 0) this.cracks[w++] = c; } this.cracks.length = w;
+    w = 0; for (const m of this.marks) { if (--m.life > 0) this.marks[w++] = m; } this.marks.length = w;
     w = 0; for (const t of this.texts) { t.y += t.vy; t.vy *= 0.95; if (--t.life > 0) this.texts[w++] = t; } this.texts.length = w;
     this.shakeAmt *= 0.86; if (this.shakeAmt < 0.3) this.shakeAmt = 0;
     if (this.flash > 0) this.flash--;
   },
   visible(x, y, m) { const v = this.view; return !v || (x > v.x1 - m && x < v.x2 + m && y > v.y1 - m && y < v.y2 + m); },
   drawFloor(ctx) {
+    for (const m of this.marks) {
+      const k = m.life / m.max, grow = Math.min(1, (m.max - m.life) / 6);
+      ctx.globalAlpha = 0.18 * k; ctx.fillStyle = m.color; ctx.beginPath(); ctx.ellipse(m.x, m.y, m.r * grow, 18, 0, 0, 7); ctx.fill();
+      ctx.globalAlpha = 0.85 * k; ctx.strokeStyle = m.color; ctx.lineWidth = 3; ctx.stroke();
+    }
     ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgb(40,30,25)';
     for (const c of this.cracks) {
       ctx.globalAlpha = 0.75 * Math.min(1, c.life / 60);

@@ -6,7 +6,7 @@
 // A kicked ball hits at most one target once (then it's spent), never homes after the kick, and dies at
 // the walls or when its lifetime ends. Fire on the power shot is cosmetic only (no burn damage).
 const FB_KIND = {
-  auto: { dmg: 8, kind: 'hit', kb: [7, 4], stun: 20, power: 5, cat: 'ranged', grav: 0.12, life: 70, color: '#39a0ff', sfx: 'kick', label: 'GOAL!' },
+  auto: { dmg: 7.5, kind: 'hit', kb: [7, 4], stun: 20, power: 5, cat: 'ranged', grav: 0.12, life: 70, color: '#39a0ff', sfx: 'kick', label: 'GOAL!' },
   heel: { dmg: 8, kind: 'hit', kb: [9, 5], stun: 24, power: 6, cat: 'ranged', grav: 0.08, life: 42, color: '#7dd3ff', sfx: 'kick', label: 'BACKHEEL!' },
   fire: { dmg: 15, kind: 'launch', kb: [13, 8], stun: 30, power: 9, cat: 'heavy', grav: 0, life: 85, color: '#ff7a1a', sfx: 'fireshot', label: 'POWER SHOT!' }
 };

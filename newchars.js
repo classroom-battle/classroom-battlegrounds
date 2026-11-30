@@ -231,7 +231,7 @@ class Backpack extends Entity {
         for (const e of g.fighters) {
           if (e.team === this.team || !e.alive || Math.abs(e.x - this.x) > 140) continue;
           if (rectsOverlap(box, e.hurtbox())) {
-            const r = Combat.hit(this.owner, e, { cat: 'heavy', dmg: 11, kind: 'launch', kb: [13, 8], stun: 28, power: 9, hitstop: 9, color: '#8b5cf6', sfx: 'thud', dir, blockable: false }, this.x - dir * 20, g, { hx: this.x, hy: this.y });
+            const r = Combat.hit(this.owner, e, { cat: 'heavy', dmg: 10.5, kind: 'launch', kb: [13, 8], stun: 28, power: 9, hitstop: 9, color: '#8b5cf6', sfx: 'thud', dir, blockable: false }, this.x - dir * 20, g, { hx: this.x, hy: this.y });
             this.confirm(r);
             if (r !== 'miss') { this.spent = 1; this.vx = -dir * 2; this.vy = -5; FX.shake(10); FX.ring(this.x, this.y, '#c4b5fd', 90, 16, 7); if (r === 'hit') FX.label(e.cx, e.textY(18), '100 KG!', '#c4b5fd', 26); break; }
           }

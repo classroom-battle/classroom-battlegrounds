@@ -454,6 +454,7 @@ function drawBody(ctx, ch, P, o = {}) {
   // shading & details
   ctx.fillStyle = ch.shirtShade || UNIFORM.shirtShade; ctx.beginPath(); ctx.moveTo(-bw * 0.45, 4); ctx.quadraticCurveTo(-bw * 0.58, -L * 0.5, -bw * 0.48, -L); ctx.lineTo(-bw * 0.25, -L); ctx.quadraticCurveTo(-bw * 0.35, -L * 0.5, -bw * 0.25, 4); ctx.fill();
   if (ch.guard) drawGuardTunic(ctx, bw, L);
+  else if (ch.mascot) drawMascotSuit(ctx, bw, L, o.big);
   else {
   // collar
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-6, -L - 6); ctx.lineTo(4, -L + 6); ctx.lineTo(12, -L - 5); ctx.closePath(); ctx.fill(); ctx.stroke();

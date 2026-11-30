@@ -2,7 +2,7 @@
 // A dedicated arena (not in the normal arena list), a boss AI with three phases and a readable rhythm,
 // and the permanent unlock (Unlocks in update06.js, saved in localStorage like the other settings).
 
-const BOSS = { hp: 230, time: 240, dmgMul: 0.85, gap: [0, 76, 60, 46], block: [0, 0.25, 0.33, 0.4], cdMul: [0, 1.15, 0.95, 0.8] };
+const BOSS = { hp: 230, time: 240, dmgMul: 0.8, gap: [0, 76, 60, 46], block: [0, 0.25, 0.33, 0.4], cdMul: [0, 1.15, 0.95, 0.8] };
 
 // ---------------- arena: the school auditorium stage, mid-speech ----------------
 ARENAS.yapperstage = {

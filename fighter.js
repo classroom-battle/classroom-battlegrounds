@@ -153,8 +153,9 @@ class Fighter {
     if (flip) c.mx = -c.mx;
   }
   updateStatus(g) {
-    if (this.cotton > 0) this.cotton--;
-    if (this.dizzy > 0) { if (--this.dizzy === 0) this.dizzyImm = 90; } else if (this.dizzyImm > 0) this.dizzyImm--;
+    // effects tick down and show a small, consistent cue when they wear off
+    if (this.cotton > 0 && --this.cotton === 0) { for (let i = 0; i < 5; i++) FX.p({ x: this.x + rand(-18, 18), y: this.y - rand(10, 90), vx: rand(-2, 2), vy: rand(0.5, 2), life: 22, size: rand(6, 10), color: 'rgba(255,255,255,', type: 'puff' }); }
+    if (this.dizzy > 0) { if (--this.dizzy === 0) { this.dizzyImm = 90; FX.ring(this.x, this.y - this.height - 10, '#8fd16b', 34, 10, 3); } } else if (this.dizzyImm > 0) this.dizzyImm--;
     if (this.saluteT > 0) { this.saluteT--; if (this.state !== 'stunned') this.saluteT = 0; }
     if (this.saluteImm > 0) this.saluteImm--;
     if (this.talkSlow > 0) this.talkSlow--;
@@ -164,7 +165,7 @@ class Fighter {
     if (this.burn > 0 && this.alive) { // Boiling Water: small periodic damage, ends with the timer (refreshed, never stacked)
       this.burn--; this.burnTick++;
       if (this.burnTick % 40 === 0 && this.burnBy) Combat.dot(this.burnBy, this, 1.5, g, '#ff8a5c');
-      if (this.burn === 0) this.burnBy = null;
+      if (this.burn === 0) { this.burnBy = null; for (let i = 0; i < 4; i++) FX.p({ x: this.x + rand(-16, 16), y: this.y - rand(40, 120), vx: 0, vy: -rand(0.6, 1.2), life: 30, size: rand(8, 12), color: 'rgba(235,245,255,', type: 'puff' }); }
     }
   }
   updateState(g, s) {
