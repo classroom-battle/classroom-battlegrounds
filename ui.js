@@ -53,7 +53,7 @@ const UI = {
       if ((e.code === 'Escape' || e.code === 'KeyP') && (G.phase === 'fight' || G.phase === 'intro')) this.pause(!G.paused);
       else if (e.code === 'Enter' && this.screen === 'select') $('#selOk').click();
       else if (this.screen === 'select' && (e.code === 'ArrowRight' || e.code === 'ArrowLeft')) {
-        const i = CHAR_ORDER.indexOf(this.st.cur), n = (i + (e.code === 'ArrowRight' ? 1 : 4)) % 5; this.focusChar(CHAR_ORDER[n]);
+        const N = CHAR_ORDER.length, i = CHAR_ORDER.indexOf(this.st.cur), n = (i + (e.code === 'ArrowRight' ? 1 : N - 1)) % N; this.focusChar(CHAR_ORDER[n]);
       }
     });
     this.rotEl = $('#rotate');
@@ -205,33 +205,29 @@ const UI = {
   },
 
   // ---------------- character select ----------------
-  // Two rows: the original five on top, the three new characters + RANDOM below (positions never mix)
+  // One dynamic grid built from CHAR_ORDER every time: every character in its existing order, then RANDOM appended
+  // as the very last card. Nothing is positioned by hand — adding/removing characters moves RANDOM automatically,
+  // and the grid wraps into as many rows as it needs.
   buildRoster() {
     const r = $('#roster'); r.innerHTML = '';
-    const rows = [['Classmates', CHAR_ORDER.slice(0, 5), ''], ['New challengers', CHAR_ORDER.slice(5, 9), ' new'], ['Update 06', CHAR_ORDER.slice(9), ' new3']];
-    for (const [label, ids, cls] of rows) {
-      const lb = document.createElement('div'); lb.className = 'rlabel'; lb.textContent = label;
-      const row = document.createElement('div'); row.className = 'rrow' + cls;
-      for (const id of ids) {
-        const ch = CHARS[id];
-        const b = document.createElement('button'); b.className = 'pc' + (ch.name.length > 12 ? ' longname' : ''); b.dataset.id = id;
-        b.innerHTML = `<canvas width="160" height="160"></canvas><span></span><em></em><i class="badge"></i>`;
-        b.querySelector('span').textContent = ch.name; b.querySelector('em').textContent = ch.role;
-        b.setAttribute('aria-label', ch.name + ', ' + ch.role);
-        this.drawPortrait(b.querySelector('canvas'), id, 160);
-        if (ch.locked) { const lk = document.createElement('div'); lk.className = 'lock'; lk.innerHTML = '<b>🔒</b><small>Defeat The Yapper Boss to unlock</small>'; b.appendChild(lk); }
-        b.addEventListener('click', () => { SFX.play('ui'); this.cancelShuffle(); $('#randRes').textContent = ''; if (this.st.cur === id) this.pick(id); else this.focusChar(id); });
-        row.appendChild(b);
-      }
-      if (cls === ' new') {
-        const b = document.createElement('button'); b.className = 'pc rand'; b.id = 'randCard';
-        b.innerHTML = `<div class="q">?</div><span>RANDOM</span><em></em>`;
-        b.setAttribute('aria-label', 'Random character');
-        b.addEventListener('click', () => this.randomPick());
-        row.appendChild(b);
-      }
-      r.appendChild(lb); r.appendChild(row);
+    const grid = document.createElement('div'); grid.className = 'rgrid';
+    for (const id of CHAR_ORDER) {
+      const ch = CHARS[id]; if (!ch) continue;
+      const b = document.createElement('button'); b.className = 'pc' + (ch.name.length > 12 ? ' longname' : ''); b.dataset.id = id;
+      b.innerHTML = `<canvas width="160" height="160"></canvas><span></span><em></em><i class="badge"></i>`;
+      b.querySelector('span').textContent = ch.name; b.querySelector('em').textContent = ch.role;
+      b.setAttribute('aria-label', ch.name + ', ' + ch.role);
+      this.drawPortrait(b.querySelector('canvas'), id, 160);
+      if (ch.locked) { const lk = document.createElement('div'); lk.className = 'lock'; lk.innerHTML = '<b>🔒</b><small>Defeat The Yapper Boss to unlock</small>'; b.appendChild(lk); }
+      b.addEventListener('click', () => { SFX.play('ui'); this.cancelShuffle(); $('#randRes').textContent = ''; if (this.st.cur === id) this.pick(id); else this.focusChar(id); });
+      grid.appendChild(b);
     }
+    const b = document.createElement('button'); b.className = 'pc rand'; b.id = 'randCard';
+    b.innerHTML = `<div class="q">?</div><span>RANDOM</span><em></em>`;
+    b.setAttribute('aria-label', 'Random character');
+    b.addEventListener('click', () => this.randomPick());
+    grid.appendChild(b); // always the final slot
+    r.appendChild(grid);
     this.prev = { f: null, t: 0, seq: [], i: 0 };
     this.refreshLocks();
   },
@@ -243,11 +239,13 @@ const UI = {
   },
   // RANDOM: every unlocked character has exactly the same 1/N chance (locked ones are never picked). A short shuffle, then the result is shown
   // and focused so the player can see who they got before confirming with Select.
+  // the eligible pool is rebuilt on every roll: all unlocked characters, each with exactly the same chance
+  randomChoice() { const pool = Unlocks.playable(); return pool[Math.floor(Math.random() * pool.length)]; },
   randomPick() {
     if (this.shuf) return;
     SFX.play('ui');
-    const pool = Unlocks.playable(), result = pool[Math.floor(Math.random() * pool.length)];
-    const cards = $$('.pc[data-id]'); let n = 0;
+    const result = this.randomChoice();
+    const cards = $$('.pc[data-id]:not(.locked)'); let n = 0;
     $('#randRes').textContent = 'Rolling…'; $('#randCard').classList.add('sel');
     this.shuf = setInterval(() => {
       cards.forEach(c => c.classList.remove('shuffle'));

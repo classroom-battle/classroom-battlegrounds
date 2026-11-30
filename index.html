@@ -58,10 +58,8 @@ h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance}
 /* character select */
 .sel-wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;align-items:start}
 .roster{display:grid;gap:8px}
-.rrow{display:grid;grid-template-columns:repeat(5,minmax(58px,1fr));gap:8px}
-.rrow.new{grid-template-columns:repeat(4,minmax(58px,1fr)) minmax(58px,1fr);column-gap:8px}
-.rrow.new .pc.rand{margin-left:6px}
-.rrow.new .pc.rand::before{content:'';position:absolute;left:-10px;top:8%;bottom:8%;border-left:2px dashed rgba(255,255,255,.28)}
+.rgrid{display:grid;grid-template-columns:repeat(5,minmax(58px,1fr));gap:8px} /* wraps into as many rows as needed; RANDOM is always the last card */
+@media (max-width:480px){.rgrid{grid-template-columns:repeat(4,minmax(64px,1fr))}} /* narrow phones: 4 per row so cards stay readable */
 .rlabel{font-size:11px;font-weight:800;letter-spacing:.08em;opacity:.7;text-transform:uppercase;margin:2px 2px -4px}
 .pc em{display:block;font-style:normal;font-size:clamp(9px,1.3vmin,11px);opacity:.75;line-height:1.1;margin-top:1px;min-height:2.2em}
 .pc.rand{background:repeating-linear-gradient(135deg,#3b2a6e 0 10px,#2f2260 10px 20px);border:3px dashed var(--gold)}
@@ -375,22 +373,22 @@ kbd{background:#120a24;border-radius:6px;padding:1px 7px;font:700 13px "Baloo 2"
 <div id="rotate">Turn your phone sideways to fight ↻</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="core.js?v=20261130f"></script>
-<script src="perf.js?v=20261130f"></script>
-<script src="audio.js?v=20261130f"></script>
-<script src="input.js?v=20261130f"></script>
-<script src="fx.js?v=20261130f"></script>
-<script src="render.js?v=20261130f"></script>
-<script src="arenas.js?v=20261130f"></script>
-<script src="fighter.js?v=20261130f"></script>
-<script src="characters.js?v=20261130f"></script>
-<script src="bot.js?v=20261130f"></script>
-<script src="newchars.js?v=20261130f"></script>
-<script src="footballer.js?v=20261130f"></script>
-<script src="update06.js?v=20261130f"></script>
-<script src="boss.js?v=20261130f"></script>
-<script src="net.js?v=20261130f"></script>
-<script src="game.js?v=20261130f"></script>
-<script src="ui.js?v=20261130f"></script>
+<script src="core.js?v=20261130g"></script>
+<script src="perf.js?v=20261130g"></script>
+<script src="audio.js?v=20261130g"></script>
+<script src="input.js?v=20261130g"></script>
+<script src="fx.js?v=20261130g"></script>
+<script src="render.js?v=20261130g"></script>
+<script src="arenas.js?v=20261130g"></script>
+<script src="fighter.js?v=20261130g"></script>
+<script src="characters.js?v=20261130g"></script>
+<script src="bot.js?v=20261130g"></script>
+<script src="newchars.js?v=20261130g"></script>
+<script src="footballer.js?v=20261130g"></script>
+<script src="update06.js?v=20261130g"></script>
+<script src="boss.js?v=20261130g"></script>
+<script src="net.js?v=20261130g"></script>
+<script src="game.js?v=20261130g"></script>
+<script src="ui.js?v=20261130g"></script>
 </body>
 </html>
