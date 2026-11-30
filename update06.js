@@ -97,46 +97,42 @@ function drawStatus(ctx, f) {
 
 // ---------------- heads (faces from the five reference photos) ----------------
 Object.assign(HEADS, {
-  // 10. Yangzi (photo 1) — broad oval face, thick messy black fringe, black BROWLINE glasses (heavy top rims,
-  // thin metal lower rims), narrow eyes, small closed smile. Ceremonial cap + black plume on top (off while thrown).
+  // 10. Yangzi — wide face, short black hair with a soft fringe, black browline glasses, calm closed smile.
+  // Wears a black ceremonial peaked cap with a tall black plume (taken off while it's thrown).
   yangzi(ctx, R, expr) {
-    const skin = '#d6a07a', hair = '#14100e', hat = !HEAD_OPT.hatOff;
-    ctx.fillStyle = hair; ctx.beginPath(); ctx.ellipse(-R * 0.14, -R * 0.2, R * 1.0, R * 0.92, 0, 0, 7); ctx.fill();
-    faceBase(ctx, R, skin, 0.98, 1.06);
-    ear(ctx, R, skin, 1.12, -0.38);
-    ctx.fillStyle = hair; ctx.beginPath(); ctx.moveTo(-R * 1.0, R * 0.12);
-    ctx.quadraticCurveTo(-R * 1.12, -R * 0.95, -R * 0.08, -R * 1.16); ctx.quadraticCurveTo(R * 0.88, -R * 1.12, R * 1.02, -R * 0.4);
-    for (const [px, py] of [[0.86, -0.2], [0.7, -0.38], [0.52, -0.16], [0.34, -0.36], [0.14, -0.14], [-0.06, -0.34], [-0.26, -0.12], [-0.42, -0.06]]) ctx.lineTo(R * px, R * py); // messy fringe down to the glasses
-    ctx.lineTo(-R * 0.62, R * 0.18); ctx.closePath(); ctx.fill();
-    eyes(ctx, R, 'lidded', expr, 0.04, 0.44, 0.18);
-    // browline glasses: thick black upper rims, thin silver lower rims, silver bridge
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = INK; ctx.lineWidth = 4.2;
-    for (const ex of [0.18, 0.62]) { ctx.beginPath(); ctx.moveTo(R * (ex - 0.22), -R * 0.12); ctx.quadraticCurveTo(R * ex, -R * 0.17, R * (ex + 0.22), -R * 0.12); ctx.stroke(); }
-    ctx.strokeStyle = '#9aa1ab'; ctx.lineWidth = 1.4;
-    for (const ex of [0.18, 0.62]) { ctx.beginPath(); ctx.moveTo(R * (ex - 0.22), -R * 0.1); ctx.quadraticCurveTo(R * (ex - 0.21), R * 0.18, R * ex, R * 0.18); ctx.quadraticCurveTo(R * (ex + 0.21), R * 0.18, R * (ex + 0.22), -R * 0.1); ctx.stroke(); }
-    ctx.beginPath(); ctx.moveTo(R * 0.4, -R * 0.1); ctx.lineTo(R * 0.42, -R * 0.1); ctx.stroke();
-    ctx.strokeStyle = INK; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-R * 0.04, -R * 0.12); ctx.lineTo(-R * 0.42, -R * 0.06); ctx.stroke(); // temple arm
-    if (expr === 'angry') brows(ctx, R, 2.6, true, -0.26, 0.44, 0.18);
-    nose(ctx, R, 0.9, 0.24);
-    if (expr === 'angry') mouth(ctx, R, 'flat', 'shout', 0.44, 0.56);
-    else if (expr === 'normal') { ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(R * 0.28, R * 0.54); ctx.quadraticCurveTo(R * 0.46, R * 0.62, R * 0.64, R * 0.52); ctx.stroke(); } // small closed smile
-    else mouth(ctx, R, 'smirk', expr, 0.46, 0.55);
+    const skin = '#d9a47e', hair = '#14100e', hat = !HEAD_OPT.hatOff;
+    ctx.fillStyle = hair; ctx.beginPath(); ctx.ellipse(-R * 0.14, -R * 0.22, R * 0.98, R * 0.88, 0, 0, 7); ctx.fill();
+    faceBase(ctx, R, skin, 0.95, 1.04);
+    ear(ctx, R, skin, 1.1, -0.36);
+    ctx.fillStyle = hair; ctx.beginPath(); ctx.moveTo(-R * 0.98, R * 0.1);
+    ctx.quadraticCurveTo(-R * 1.1, -R * 0.9, -R * 0.1, -R * 1.12); ctx.quadraticCurveTo(R * 0.85, -R * 1.08, R * 1.0, -R * 0.36);
+    for (const [px, py] of [[0.82, -0.3], [0.62, -0.44], [0.44, -0.26], [0.24, -0.42], [0.02, -0.28], [-0.2, -0.4], [-0.4, -0.12]]) ctx.lineTo(R * px, R * py);
+    ctx.lineTo(-R * 0.6, R * 0.16); ctx.closePath(); ctx.fill();
+    brows(ctx, R, 2.6, expr === 'angry', -0.2, 0.42, 0.18);
+    eyes(ctx, R, 'normal', expr, 0.0, 0.42, 0.18);
+    // browline glasses: thick black top rims, thin lower rims
+    ctx.strokeStyle = INK; ctx.lineWidth = 3.2;
+    for (const ex of [0.18, 0.6]) { ctx.beginPath(); ctx.moveTo(R * (ex - 0.2), -R * 0.13); ctx.lineTo(R * (ex + 0.2), -R * 0.13); ctx.stroke(); }
+    ctx.lineWidth = 1.2; ctx.strokeStyle = '#8a8f98';
+    for (const ex of [0.18, 0.6]) { ctx.beginPath(); ctx.moveTo(R * (ex - 0.2), -R * 0.13); ctx.quadraticCurveTo(R * (ex - 0.2), R * 0.15, R * ex, R * 0.15); ctx.quadraticCurveTo(R * (ex + 0.2), R * 0.15, R * (ex + 0.2), -R * 0.13); ctx.stroke(); }
+    ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(R * 0.38, -R * 0.12); ctx.lineTo(R * 0.4, -R * 0.12); ctx.moveTo(-R * 0.02, -R * 0.12); ctx.lineTo(-R * 0.4, -R * 0.06); ctx.stroke();
+    nose(ctx, R, 0.9, 0.22);
+    mouth(ctx, R, expr === 'angry' ? 'flat' : 'smirk', expr === 'angry' ? 'shout' : expr, 0.44, 0.52);
     if (hat) {
+      // plume (black, swept back) behind the crown
       ctx.fillStyle = '#0d0c10'; ctx.strokeStyle = '#2a2830'; ctx.lineWidth = 1;
       for (let i = 0; i < 7; i++) { const a = -1.75 - i * 0.12; ctx.beginPath(); ctx.ellipse(-R * 0.1 + Math.cos(a) * R * 0.42, -R * 0.98 + Math.sin(a) * R * 0.42, R * 0.15, R * 0.48, a + 1.57, 0, 7); ctx.fill(); ctx.stroke(); }
+      // crown + band + peak
       ctx.fillStyle = '#16151b'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(-R * 0.92, -R * 0.52); ctx.quadraticCurveTo(-R * 1.06, -R * 1.06, -R * 0.1, -R * 1.14); ctx.quadraticCurveTo(R * 0.92, -R * 1.12, R * 0.97, -R * 0.58); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#c9a23a'; ctx.fillRect(-R * 0.88, -R * 0.66, R * 1.82, R * 0.13);
-      ctx.fillStyle = '#0b0a0e'; ctx.beginPath(); ctx.moveTo(R * 0.2, -R * 0.56); ctx.quadraticCurveTo(R * 1.0, -R * 0.62, R * 1.26, -R * 0.38); ctx.lineTo(R * 0.25, -R * 0.42); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#e8c35a'; ctx.beginPath(); ctx.arc(R * 0.4, -R * 0.86, R * 0.13, 0, 7); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-R * 0.9, -R * 0.52); ctx.quadraticCurveTo(-R * 1.05, -R * 1.05, -R * 0.1, -R * 1.12); ctx.quadraticCurveTo(R * 0.9, -R * 1.1, R * 0.95, -R * 0.58); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#c9a23a'; ctx.fillRect(-R * 0.86, -R * 0.66, R * 1.78, R * 0.13);
+      ctx.fillStyle = '#0b0a0e'; ctx.beginPath(); ctx.moveTo(R * 0.2, -R * 0.56); ctx.quadraticCurveTo(R * 1.0, -R * 0.62, R * 1.25, -R * 0.38); ctx.lineTo(R * 0.25, -R * 0.42); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e8c35a'; ctx.beginPath(); ctx.arc(R * 0.4, -R * 0.86, R * 0.13, 0, 7); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.stroke(); // cap badge
     }
   },
-  // 11. MamyPoko (photo 2 for the face) — round, chubby-cheeked face, short straight fringe, crinkled crescent eyes and a
-  // huge toothy grin; worn inside an ORIGINAL mascot suit: a sky-blue "cloud" hood with a scalloped face opening and a
-  // little star on top (invented for this game — not any company's mascot).
+  // 11. MamyPoko — round cheerful face, short neat side-parted hair, crinkled smiling eyes, big toothy smile
   mamypoko(ctx, R, expr) {
-    const skin = '#e9b78f', hair = '#16110e', suit = '#a9dcff', trim = '#ffffff';
+    const suit = '#a9dcff', trim = '#ffffff';
     // hood (behind the face) with cloud bumps around the rim
     ctx.fillStyle = suit; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -148,49 +144,48 @@ Object.assign(HEADS, {
     ctx.fillStyle = '#ffd23f'; ctx.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? R * 0.1 : R * 0.22, an = k * Math.PI / 5 - Math.PI / 2; ctx.lineTo(R * 0.08 + Math.cos(an) * r, -R * 1.62 + Math.sin(an) * r); } ctx.closePath(); ctx.fill(); ctx.lineWidth = 1.6; ctx.stroke();
     // white scalloped face opening
     ctx.fillStyle = trim; ctx.beginPath(); ctx.ellipse(R * 0.1, R * 0.05, R * 0.98, R * 0.94, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(80,130,170,.6)'; ctx.lineWidth = 1.5; ctx.stroke();
-    // the classmate's face
-    ctx.fillStyle = skin; ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(R * 0.1, R * 0.08, R * 0.82, R * 0.8, 0, 0, 7); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = hair; ctx.beginPath(); ctx.moveTo(-R * 0.62, -R * 0.26); ctx.quadraticCurveTo(-R * 0.4, -R * 0.78, R * 0.18, -R * 0.74); ctx.quadraticCurveTo(R * 0.72, -R * 0.7, R * 0.84, -R * 0.2);
-    ctx.lineTo(R * 0.84, -R * 0.3); for (const [px, py] of [[0.62, -0.36], [0.42, -0.3], [0.2, -0.36], [0, -0.3], [-0.22, -0.36], [-0.44, -0.24]]) ctx.lineTo(R * px, R * py); ctx.closePath(); ctx.fill(); // short straight fringe
-    brows(ctx, R, 2.2, expr === 'angry', -0.2, 0.42, 0.16);
-    eyes(ctx, R, 'smile', expr, 0.0, 0.42, 0.16);
-    ctx.fillStyle = 'rgba(235,120,110,.28)'; for (const cx of [-0.18, 0.84]) { ctx.beginPath(); ctx.arc(R * cx, R * 0.3, R * 0.14, 0, 7); ctx.fill(); }
-    nose(ctx, R, 0.82, 0.2);
-    if (expr === 'hurt' || expr === 'ko') mouth(ctx, R, 'grin', expr, 0.38, 0.5);
-    else { // very wide grin showing teeth
-      ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(R * 0.0, R * 0.38); ctx.quadraticCurveTo(R * 0.38, R * 0.82, R * 0.76, R * 0.36); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(R * 0.06, R * 0.45); ctx.lineTo(R * 0.7, R * 0.44); ctx.stroke();
-    }
+    const skin = '#e7b48e', hair = '#16110e';
+    faceBase(ctx, R, skin, 0.96, 1.02);
+    ear(ctx, R, skin, 1.12, -0.38);
+    ctx.fillStyle = hair; ctx.beginPath(); ctx.moveTo(-R * 0.96, R * 0.12);
+    ctx.quadraticCurveTo(-R * 1.08, -R * 0.95, -R * 0.05, -R * 1.08); ctx.quadraticCurveTo(R * 0.86, -R * 1.04, R * 0.98, -R * 0.42);
+    ctx.quadraticCurveTo(R * 0.6, -R * 0.56, R * 0.3, -R * 0.46); ctx.quadraticCurveTo(0, -R * 0.62, -R * 0.3, -R * 0.4); ctx.lineTo(-R * 0.6, R * 0.12); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-R * 0.2, -R * 0.95); ctx.quadraticCurveTo(R * 0.2, -R * 1.0, R * 0.55, -R * 0.82); ctx.stroke();
+    brows(ctx, R, 2.4, expr === 'angry', -0.24, 0.42, 0.18);
+    eyes(ctx, R, 'smile', expr, -0.02, 0.42, 0.18);
+    ctx.fillStyle = 'rgba(235,120,110,.25)'; for (const cx of [0.08, 0.78]) { ctx.beginPath(); ctx.arc(R * cx, R * 0.3, R * 0.12, 0, 7); ctx.fill(); }
+    nose(ctx, R, 0.88, 0.18);
+    mouth(ctx, R, 'grin', expr, 0.44, 0.5);
   },
-  // 12. Love (photo 3) — long, narrow face and pointed chin, thick hair with volume on top and a side-swept fringe,
-  // heavy-lidded calm eyes, straight nose, full lips in a slight pout
+  // 12. Love — slim, long face, black hair with a long side-swept fringe, calm eyes, small pout
   love(ctx, R, expr) {
-    const skin = '#e0b28a', hair = '#141012';
-    ctx.fillStyle = hair; ctx.beginPath(); ctx.ellipse(-R * 0.16, -R * 0.28, R * 0.9, R * 0.92, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = skin; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.moveTo(-R * 0.72, -R * 0.2); ctx.quadraticCurveTo(-R * 0.78, R * 0.6, R * 0.1, R * 1.12); ctx.quadraticCurveTo(R * 0.86, R * 0.66, R * 0.86, -R * 0.1); ctx.quadraticCurveTo(R * 0.8, -R * 0.9, 0, -R * 0.92); ctx.quadraticCurveTo(-R * 0.7, -R * 0.86, -R * 0.72, -R * 0.2); ctx.closePath(); ctx.fill(); ctx.stroke(); // long face, pointed chin
-    ear(ctx, R, skin, 1.02, -0.36);
-    ctx.fillStyle = hair; ctx.beginPath(); ctx.moveTo(-R * 0.86, R * 0.18);
-    ctx.quadraticCurveTo(-R * 1.05, -R * 1.0, -R * 0.05, -R * 1.28); ctx.quadraticCurveTo(R * 0.85, -R * 1.22, R * 0.92, -R * 0.36);
-    ctx.quadraticCurveTo(R * 0.8, -R * 0.12, R * 0.7, R * 0.02); ctx.lineTo(R * 0.56, -R * 0.26); ctx.quadraticCurveTo(R * 0.2, -R * 0.12, -R * 0.12, -R * 0.44);
-    ctx.lineTo(-R * 0.34, -R * 0.22); ctx.lineTo(-R * 0.48, R * 0.2); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-R * 0.3, -R * 1.05); ctx.quadraticCurveTo(R * 0.2, -R * 1.12, R * 0.6, -R * 0.7); ctx.stroke();
-    brows(ctx, R, 2, expr === 'angry', -0.16, 0.38, 0.18);
-    eyes(ctx, R, expr === 'normal' ? 'lidded' : 'normal', expr, 0.04, 0.38, 0.18);
-    ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(R * 0.78, -R * 0.04); ctx.lineTo(R * 0.86, R * 0.3); ctx.lineTo(R * 0.74, R * 0.34); ctx.stroke(); // straight nose
-    if (expr === 'normal') { ctx.fillStyle = '#c98576'; ctx.beginPath(); ctx.ellipse(R * 0.44, R * 0.6, R * 0.14, R * 0.07, 0, 0, 7); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(R * 0.3, R * 0.6); ctx.quadraticCurveTo(R * 0.44, R * 0.57, R * 0.58, R * 0.6); ctx.stroke(); }
-    else mouth(ctx, R, 'flat', expr, 0.44, 0.6);
+    const skin = '#e2b48c', hair = '#141012';
+    ctx.fillStyle = hair; ctx.beginPath(); ctx.ellipse(-R * 0.15, -R * 0.2, R * 0.92, R * 0.95, 0, 0, 7); ctx.fill();
+    faceBase(ctx, R, skin, 0.82, 1.1);
+    ear(ctx, R, skin, 1.05, -0.32);
+    ctx.fillStyle = hair; ctx.beginPath(); ctx.moveTo(-R * 0.9, R * 0.25);
+    ctx.quadraticCurveTo(-R * 1.08, -R * 0.9, -R * 0.1, -R * 1.14); ctx.quadraticCurveTo(R * 0.8, -R * 1.12, R * 0.92, -R * 0.4);
+    ctx.quadraticCurveTo(R * 0.76, -R * 0.2, R * 0.66, -R * 0.06); ctx.lineTo(R * 0.52, -R * 0.3); ctx.quadraticCurveTo(R * 0.2, -R * 0.18, -R * 0.1, -R * 0.42);
+    ctx.lineTo(-R * 0.36, -R * 0.2); ctx.lineTo(-R * 0.5, R * 0.22); ctx.closePath(); ctx.fill();
+    brows(ctx, R, 2.2, expr === 'angry', -0.2, 0.38, 0.18);
+    eyes(ctx, R, 'normal', expr, 0.0, 0.38, 0.18);
+    nose(ctx, R, 0.84, 0.24);
+    if (expr === 'normal') { ctx.fillStyle = '#c98576'; ctx.beginPath(); ctx.ellipse(R * 0.42, R * 0.56, R * 0.12, R * 0.05, 0, 0, 7); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(R * 0.3, R * 0.55); ctx.lineTo(R * 0.54, R * 0.54); ctx.stroke(); }
+    else mouth(ctx, R, 'flat', expr, 0.42, 0.56);
   },
-  // 13. Master Chef (photo 4) — wide, round face with full cheeks, thick straight dark brows, narrow eyes glancing to
-  // the side, broad nose, wide open smile with upper teeth; thick black hair pushed up — under a white chef's toque.
+  // 13. Master Chef — round full face, thick black hair pushed up with a side-swept fringe, squinting eyes, wide open smile
   chef(ctx, R, expr) {
-    const skin = '#d49c74', hair = '#120e0c';
-    ctx.fillStyle = hair; ctx.beginPath(); ctx.ellipse(-R * 0.1, -R * 0.26, R * 1.0, R * 0.84, 0, 0, 7); ctx.fill();
-    faceBase(ctx, R, skin, 1.06, 1.0);
-    ear(ctx, R, skin, 1.18, -0.42);
-    ctx.fillStyle = hair; ctx.beginPath(); ctx.moveTo(-R * 1.02, R * 0.0);
-    ctx.quadraticCurveTo(-R * 1.1, -R * 0.8, -R * 0.4, -R * 0.86); ctx.lineTo(R * 0.9, -R * 0.74);
-    ctx.quadraticCurveTo(R * 1.02, -R * 0.56, R * 1.0, -R * 0.44); ctx.quadraticCurveTo(R * 0.6, -R * 0.62, R * 0.3, -R * 0.44); ctx.quadraticCurveTo(0, -R * 0.66, -R * 0.36, -R * 0.4); ctx.lineTo(-R * 0.62, R * 0.04); ctx.closePath(); ctx.fill();
+    const skin = '#f1c9a2', hair = '#120e0c';
+    ctx.fillStyle = hair; ctx.beginPath(); ctx.ellipse(-R * 0.1, -R * 0.3, R * 0.98, R * 0.86, 0, 0, 7); ctx.fill();
+    faceBase(ctx, R, skin, 1.0, 1.02);
+    ear(ctx, R, skin, 1.15, -0.4);
+    ctx.fillStyle = hair; ctx.beginPath(); ctx.moveTo(-R * 1.0, R * 0.02);
+    ctx.quadraticCurveTo(-R * 1.15, -R * 1.0, -R * 0.1, -R * 1.28); ctx.quadraticCurveTo(R * 0.85, -R * 1.3, R * 1.02, -R * 0.62);
+    ctx.quadraticCurveTo(R * 0.7, -R * 0.7, R * 0.4, -R * 0.52); ctx.quadraticCurveTo(R * 0.1, -R * 0.8, -R * 0.36, -R * 0.42); ctx.lineTo(-R * 0.62, R * 0.04); ctx.closePath(); ctx.fill();
+    brows(ctx, R, 3.4, expr === 'angry', -0.22, 0.42, 0.16);
+    eyes(ctx, R, expr === 'normal' ? 'smile' : 'normal', expr, 0.0, 0.42, 0.16);
+    nose(ctx, R, 0.92, 0.22);
+    mouth(ctx, R, 'grin', expr, 0.44, 0.52);
     // white chef's toque: band + puffy top
     const puffs = [[-0.5, -1.3, 0.42], [0.05, -1.48, 0.5], [0.58, -1.28, 0.42]];
     ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 2.4;
@@ -198,38 +193,29 @@ Object.assign(HEADS, {
     for (const [x, y, r] of puffs) { ctx.beginPath(); ctx.arc(R * x, R * y, R * r - 1.2, 0, 7); ctx.fill(); } // …then fill over the inner overlaps
     ctx.beginPath(); ctx.moveTo(-R * 0.86, -R * 0.62); ctx.lineTo(R * 0.92, -R * 0.62); ctx.lineTo(R * 0.86, -R * 1.1); ctx.lineTo(-R * 0.82, -R * 1.1); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.strokeStyle = '#d8dde4'; ctx.lineWidth = 1.5; for (const x of [-0.4, 0.05, 0.5]) { ctx.beginPath(); ctx.moveTo(R * x, -R * 1.08); ctx.lineTo(R * (x + 0.02), -R * 1.4); ctx.stroke(); }
-    ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); for (const ex of [0.16, 0.6]) { ctx.moveTo(R * (ex - 0.17), -R * 0.24); ctx.lineTo(R * (ex + 0.17), -R * 0.25 + (expr === 'angry' ? (ex < 0.3 ? 0.06 : -0.06) * R : 0)); } ctx.stroke(); // thick straight brows
-    if (expr === 'normal') { ctx.fillStyle = INK; for (const ex of [0.2, 0.64]) { ctx.beginPath(); ctx.ellipse(R * ex, R * 0.0, R * 0.1, R * 0.045, 0, 0, 7); ctx.fill(); } } // narrow eyes glancing aside
-    else eyes(ctx, R, 'normal', expr, 0.0, 0.44, 0.16);
-    ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(R * 0.82, R * 0.0); ctx.quadraticCurveTo(R * 1.0, R * 0.26, R * 0.78, R * 0.32); ctx.quadraticCurveTo(R * 0.7, R * 0.3, R * 0.64, R * 0.32); ctx.stroke(); // broad nose
-    mouth(ctx, R, 'grin', expr, 0.42, 0.56);
-    ctx.fillStyle = 'rgba(200,110,80,.18)'; for (const cx of [0.0, 0.88]) { ctx.beginPath(); ctx.arc(R * cx, R * 0.36, R * 0.16, 0, 7); ctx.fill(); }
   },
-  // 14. The Yapper (photo 5) — big round face with a high forehead, very short hair with a short straight hairline,
-  // small slanted eyes, full cheeks, small chin and a sly closed smirk. Mouth never stops while he yaps.
+  // 14. The Yapper — big round face, short spiky crew cut, narrow eyes, chubby cheeks, sly smirk.
+  // While attacking his mouth never stops moving (exaggerated talking).
   yapper(ctx, R, expr) {
-    const skin = '#e4b189', hair = '#15110f';
-    faceBase(ctx, R, skin, 1.08, 1.06);
-    ear(ctx, R, skin, 1.12, -0.44);
-    ctx.fillStyle = hair; ctx.beginPath(); ctx.moveTo(-R * 1.02, -R * 0.06);
-    ctx.quadraticCurveTo(-R * 1.08, -R * 0.94, -R * 0.1, -R * 1.08); ctx.quadraticCurveTo(R * 0.82, -R * 1.04, R * 0.98, -R * 0.62);
-    ctx.lineTo(R * 0.94, -R * 0.66); for (const [px, py] of [[0.78, -0.7], [0.6, -0.64], [0.4, -0.7], [0.2, -0.64], [0.0, -0.7], [-0.2, -0.62], [-0.42, -0.5]]) ctx.lineTo(R * px, R * py); // short, high straight hairline
-    ctx.lineTo(-R * 0.62, -R * 0.06); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(R * (-0.7 + i * 0.28), -R * 0.98); ctx.lineTo(R * (-0.66 + i * 0.28), -R * 0.8); ctx.stroke(); } // buzz texture
-    brows(ctx, R, 2.6, expr === 'angry', -0.3, 0.44, 0.16);
-    if (expr === 'normal') { ctx.strokeStyle = INK; ctx.lineWidth = 2.6; for (const ex of [0.16, 0.6]) { ctx.beginPath(); ctx.moveTo(R * (ex - 0.12), -R * 0.04); ctx.quadraticCurveTo(R * ex, -R * 0.1, R * (ex + 0.12), -R * 0.08); ctx.stroke(); ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(R * (ex + 0.02), -R * 0.05, R * 0.05, 0, 7); ctx.fill(); } } // small slanted eyes
-    else eyes(ctx, R, 'normal', expr, -0.04, 0.44, 0.16);
-    ctx.fillStyle = 'rgba(225,120,100,.24)'; for (const cx of [0.0, 0.86]) { ctx.beginPath(); ctx.arc(R * cx, R * 0.36, R * 0.17, 0, 7); ctx.fill(); }
-    nose(ctx, R, 0.94, 0.2);
-    if (expr === 'angry') {
+    const skin = '#e6b38c', hair = '#15110f';
+    faceBase(ctx, R, skin, 1.04, 1.04);
+    ear(ctx, R, skin, 1.12, -0.42);
+    ctx.fillStyle = hair; ctx.beginPath(); ctx.moveTo(-R * 1.0, -R * 0.1);
+    const sp = [[-1.04, -0.56], [-0.9, -0.82], [-0.7, -0.98], [-0.42, -1.1], [-0.12, -1.14], [0.18, -1.12], [0.48, -1.02], [0.74, -0.86], [0.94, -0.6]];
+    for (const [x, y] of sp) ctx.lineTo(R * x, R * y);
+    ctx.lineTo(R * 0.86, -R * 0.52); ctx.lineTo(R * 0.7, -R * 0.62); ctx.lineTo(R * 0.52, -R * 0.5); ctx.lineTo(R * 0.3, -R * 0.62); ctx.lineTo(R * 0.06, -R * 0.5); ctx.lineTo(-R * 0.18, -R * 0.6); ctx.lineTo(-R * 0.4, -R * 0.4); ctx.lineTo(-R * 0.62, -R * 0.08); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 1.2; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(R * (-0.6 + i * 0.3), -R * 0.98); ctx.lineTo(R * (-0.52 + i * 0.3), -R * 0.78); ctx.stroke(); }
+    brows(ctx, R, 3, expr === 'angry', -0.22, 0.42, 0.16);
+    eyes(ctx, R, expr === 'normal' ? 'lidded' : 'normal', expr, -0.02, 0.42, 0.16);
+    ctx.fillStyle = 'rgba(225,120,100,.22)'; for (const cx of [0.06, 0.8]) { ctx.beginPath(); ctx.arc(R * cx, R * 0.34, R * 0.15, 0, 7); ctx.fill(); }
+    nose(ctx, R, 0.92, 0.2);
+    if (expr === 'angry') { // yapping: the mouth flaps open and shut
       const o = 0.06 + Math.abs(Math.sin(FRAME * 0.55)) * 0.16;
       ctx.fillStyle = '#5a1a1a'; ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(R * 0.46, R * 0.56, R * 0.2, R * o, 0, 0, 7); ctx.fill(); ctx.stroke();
       if (o > 0.12) { ctx.fillStyle = '#ff8a8a'; ctx.beginPath(); ctx.ellipse(R * 0.46, R * (0.56 + o * 0.5), R * 0.1, R * o * 0.35, 0, 0, 7); ctx.fill(); }
-    } else if (expr === 'normal') { ctx.strokeStyle = INK; ctx.lineWidth = 2.3; ctx.beginPath(); ctx.moveTo(R * 0.26, R * 0.56); ctx.quadraticCurveTo(R * 0.5, R * 0.62, R * 0.7, R * 0.48); ctx.stroke(); } // sly smirk
-    else mouth(ctx, R, 'smirk', expr, 0.46, 0.56);
+    } else mouth(ctx, R, 'smirk', expr, 0.46, 0.55);
   }
 });
-
 // while Endless Talking runs the Yapper's mouth keeps flapping even outside the attack pose
 const _yapHead = HEADS.yapper; HEADS.yapper = (ctx, R, expr) => _yapHead(ctx, R, HEAD_OPT.talk && expr === 'normal' ? 'angry' : expr);
 
@@ -629,7 +615,7 @@ defChar({
 
 // ---------------- 13. MASTER CHEF ----------------
 defChar({
-  id: 'chef', jumpSquat: 3, name: 'Master Chef', role: 'Ranged / Debuff / Damage Over Time', color: '#ff9f43', skin: '#d9a27a',
+  id: 'chef', jumpSquat: 3, name: 'Master Chef', role: 'Ranged / Debuff / Damage Over Time', color: '#ff9f43', skin: '#f1c9a2',
   walk: 5.0, run: 8.4, jump: 14.8, jumps: 2, weight: 0.96, scale: 1.0, bw: 30, belly: 0.12, headR: 27, ladle: true, hatH: 26,
   blurb: 'Runs the best stall in the school canteen and never leaves his ladle behind. Throws Khao Kha Mu, stink-bombs with blue cheese, and settles things with a pot of boiling water.',
   stats: { power: 4, speed: 3, range: 5, control: 4, combo: 2 },
