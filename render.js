@@ -382,7 +382,7 @@ function limb(ctx, x, y, a1, a2, l1, l2, w, c1, c2, split = 0.55) {
 const UNIFORM = { shirt: '#fbfbf8', shirtShade: '#dfe4ea', shorts: '#1f2a4d', sock: '#ffffff', shoe: '#151515', belt: '#3b2a1f', tag: '#1d3d8f' };
 
 function drawBody(ctx, ch, P, o = {}) {
-  if (o.big && ch.cottonForm) return drawCottonForm(ctx, ch, P, o); // MamyPoko's full transformation
+  if (o.big && ch.cottonForm) ch = cottonBody(ch); // MamyPoko's transformation: same body, all fluffy white cotton
   // ctx is already translated to feet & flipped for facing. Units are pre-scale.
   const s = ch.scale;
   ctx.save(); ctx.scale(s, s);
@@ -400,7 +400,7 @@ function drawBody(ctx, ch, P, o = {}) {
 
   const drawLeg = (x, a) => {
     const shortsC = o.big && ch.diaper ? '#f7fbff' : ch.shorts || UNIFORM.shorts;
-    const r = limb(ctx, x, hipY, a[0], a[1], SKEL.th, SKEL.sh, 15, shortsC, ch.legSkin || skin, 0.62);
+    const r = limb(ctx, x, hipY, a[0], a[1], SKEL.th, SKEL.sh, 15 + (ch.fluffW || 0), shortsC, ch.legSkin || skin, 0.62);
     if (ch.stripe) { ctx.strokeStyle = ch.stripe; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x + Math.sin(a[0] * D2R) * 6, hipY + Math.cos(a[0] * D2R) * 6); ctx.lineTo(r.kx, r.ky); ctx.lineTo(r.ex - Math.sin(a[1] * D2R) * 8, r.ey - Math.cos(a[1] * D2R) * 8); ctx.stroke(); } // trouser stripe
     const ang = a[1] * D2R;
     if (ch.feet === 'web') { // orange webbed duck feet instead of socks and shoes
@@ -427,7 +427,7 @@ function drawBody(ctx, ch, P, o = {}) {
     if (front && ch.id === 'minipi') return drawMechArm(ctx, ox, oy, a1, a2, P);
     const r = ch.jacket ? limb(ctx, ox, oy, a1, a2, SKEL.ua, SKEL.fa - 3, 12, null, ch.jacket, 0.6)
       : ch.longSleeve ? limb(ctx, ox, oy, a1, a2, SKEL.ua, SKEL.fa, 12, null, ch.shirt, 0.6)
-      : limb(ctx, ox, oy, a1, a2, SKEL.ua, SKEL.fa, 11, ch.shirt || UNIFORM.shirt, skin, 0.6);
+      : limb(ctx, ox, oy, a1, a2, SKEL.ua, SKEL.fa, 11 + (ch.fluffW || 0), ch.shirt || UNIFORM.shirt, ch.armSkin || skin, 0.6);
     if (ch.longSleeve) { ctx.strokeStyle = '#e8c35a'; ctx.lineWidth = 3; const cx = r.kx + (r.ex - r.kx) * 0.78, cy = r.ky + (r.ey - r.ky) * 0.78; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, 7); ctx.stroke(); } // gold cuff
     // fist
     ctx.fillStyle = ch.glove || skin; ctx.strokeStyle = INK; ctx.lineWidth = 2;
@@ -456,6 +456,7 @@ function drawBody(ctx, ch, P, o = {}) {
   ctx.fillStyle = ch.shirtShade || UNIFORM.shirtShade; ctx.beginPath(); ctx.moveTo(-bw * 0.45, 4); ctx.quadraticCurveTo(-bw * 0.58, -L * 0.5, -bw * 0.48, -L); ctx.lineTo(-bw * 0.25, -L); ctx.quadraticCurveTo(-bw * 0.35, -L * 0.5, -bw * 0.25, 4); ctx.fill();
   if (ch.guard) drawGuardTunic(ctx, bw, L);
   else if (ch.mascot) drawMascotSuit(ctx, bw, L, o.big);
+  else if (ch.fluff) drawFluffTorso(ctx, bw, L, belly);
   else {
   // collar
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-6, -L - 6); ctx.lineTo(4, -L + 6); ctx.lineTo(12, -L - 5); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -486,6 +487,9 @@ function drawBody(ctx, ch, P, o = {}) {
     ctx.beginPath(); ctx.moveTo(-bw * 0.62, hipY - 2); ctx.lineTo(bw * 0.64, hipY - 2); ctx.quadraticCurveTo(bw * 0.78, hipY + 22, bw * 0.3, hipY + 28); ctx.quadraticCurveTo(0, hipY + 34, -bw * 0.3, hipY + 28); ctx.quadraticCurveTo(-bw * 0.78, hipY + 22, -bw * 0.62, hipY - 2); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#7ec8ff'; ctx.fillRect(-bw * 0.6, hipY - 2, bw * 1.22, 6);
     ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(bw * 0.05, hipY + 14, 4, 0, 7); ctx.fill();
+  } else if (ch.fluff) { // cotton hips: two soft puffs
+    ctx.fillStyle = ch.shorts; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+    ctx.beginPath(); for (const x of [-0.24, 0.26]) { ctx.moveTo(bw * x + 13, hipY + 6); ctx.arc(bw * x, hipY + 6, 13, 0, 7); } ctx.stroke(); ctx.fill();
   } else {
   ctx.fillStyle = ch.shorts || UNIFORM.shorts; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.moveTo(-bw * 0.46, hipY + 2); ctx.lineTo(bw * 0.48, hipY + 2); ctx.lineTo(bw * 0.42, hipY + 16); ctx.lineTo(-bw * 0.42, hipY + 16); ctx.closePath(); ctx.fill(); ctx.stroke();

@@ -53,70 +53,24 @@ function drawGuardTunic(ctx, bw, L) {
   ctx.fillStyle = '#f4f4f0'; ctx.fillRect(-bw * 0.47, -4, bw * 0.95, 8); ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.strokeRect(-bw * 0.47, -4, bw * 0.95, 8);
   ctx.fillStyle = '#e8c35a'; ctx.fillRect(bw * 0.12, -4, 9, 8);
 }
-// MamyPoko's transformed body: he turns completely into "Puff", a giant fluffy white cotton-boll creature
-// (an original design for this game): one round cotton body with the face on it, a green cotton-boll calyx on
-// top, little puffy arms and stubby feet that follow the normal animation poses.
-function drawCottonForm(ctx, ch, P, o) {
-  ctx.save();
-  const hipY = -SKEL.hip + (P.hy || 0), lean = (P.lean || 0) * D2R;
-  let fl, bl;
-  if (P.ik > 0.5) { fl = legAnglesIK(4, hipY, P.ffx, -P.ffy, SKEL.th, SKEL.sh); bl = legAnglesIK(-4, hipY, P.bfx, -P.bfy, SKEL.th, SKEL.sh); }
-  else { fl = [P.fl1, P.fl2]; bl = [P.bl1, P.bl2]; }
-  const foot = (x, a) => { const kx = x + Math.sin(a[0] * D2R) * SKEL.th, ky = hipY + Math.cos(a[0] * D2R) * SKEL.th; return [kx + Math.sin(a[1] * D2R) * SKEL.sh, ky + Math.cos(a[1] * D2R) * SKEL.sh]; };
-  const W = '#fbfbf7', SH = '#e4e6ea', LINE = '#9aa3ad';
-  const cx = Math.sin(lean) * 30, cy = hipY - 14 - Math.cos(lean) * 10, RX = 50, RY = 60; // body centre (rocks with the lean)
-  const legTop = (x) => [cx + x, cy + RY * 0.7];
-  const drawLeg = (x, a) => {
-    const [fx, fy] = foot(x, a), [tx, ty] = legTop(x * 3);
-    ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 30; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(fx, fy - 6); ctx.stroke();
-    ctx.strokeStyle = W; ctx.lineWidth = 25; ctx.stroke();
-    ctx.fillStyle = W; ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(fx + 5, fy - 3, 16, 9, 0, 0, 7); ctx.fill(); ctx.stroke();
-  };
-  const drawArm = (front, a1, a2) => {
-    const sx = cx + (front ? 40 : -38) * Math.cos(lean), sy = cy + 14;
-    const kx = sx + Math.sin(a1 * D2R) * 14, ky = sy + Math.cos(a1 * D2R) * 14;
-    const ex = kx + Math.sin(a2 * D2R) * 13, ey = ky + Math.cos(a2 * D2R) * 13;
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 21; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(kx, ky); ctx.lineTo(ex, ey); ctx.stroke();
-    ctx.strokeStyle = front ? W : SH; ctx.lineWidth = 16; ctx.stroke();
-    ctx.fillStyle = front ? W : SH; ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(ex, ey, 10 * ((P.fist && front) ? Math.min(P.fist, 1.6) : 1), 0, 7); ctx.fill(); ctx.stroke();
-    return { ex, ey };
-  };
-  drawArm(false, P.ba1, P.ba2);
-  drawLeg(-4, bl);
-  drawLeg(4, fl);
-  // fluffy body: ellipse + a ring of cotton bumps
-  ctx.save(); ctx.translate(cx, cy); ctx.rotate(lean * 0.5);
-  ctx.fillStyle = W; ctx.strokeStyle = INK; ctx.lineWidth = 3;
-  ctx.beginPath();
-  for (let i = 0; i < 12; i++) { const an = i / 12 * Math.PI * 2, bx = Math.cos(an) * RX * 0.9, by = Math.sin(an) * RY * 0.9; ctx.moveTo(bx + 15, by); ctx.arc(bx, by, 15, 0, 7); }
-  ctx.stroke(); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(0, 0, RX, RY, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = SH; ctx.beginPath(); ctx.ellipse(-RX * 0.62, RY * 0.18, RX * 0.3, RY * 0.62, 0.12, 0, 7); ctx.fill(); // soft shading on the back side
-  ctx.strokeStyle = LINE; ctx.lineWidth = 1.4; ctx.beginPath(); // fluffy fibre strokes
-  for (const [x, y] of [[-30, -28], [-12, 30], [16, 44], [-34, 14], [30, 22], [4, 8]]) { ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 5, y - 5, x + 10, y); }
+// MamyPoko's transformation: the same body and skeleton as always (his own head and face), but everything below the
+// neck turns into fluffy white cotton — puffy torso, thick fluffy arms and legs, cotton hands and feet. Original design.
+const COTTON_W = '#fbfbf7', COTTON_SH = '#e3e6eb';
+let _cottonCh = null;
+function cottonBody(ch) {
+  if (!_cottonCh || _cottonCh.base !== ch) _cottonCh = Object.assign({}, ch, { base: ch, fluff: true, fluffW: 5, shirt: COTTON_W, shirtShade: COTTON_SH, shorts: COTTON_W, legSkin: COTTON_W, armSkin: COTTON_W, glove: COTTON_W, sockC: COTTON_W, shoe: COTTON_W, diaper: false });
+  return _cottonCh;
+}
+function drawFluffTorso(ctx, bw, L, belly) {
+  // a ring of cotton bumps along the torso outline + soft fibre strokes
+  ctx.fillStyle = COTTON_W; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+  const pts = [[-0.5, -0.95], [-0.6, -0.6], [-0.58, -0.25], [-0.48, 0.02], [0.5, -0.95], [0.62 + belly, -0.6], [0.6 + belly, -0.25], [0.5, 0.02], [0, -1.08]];
+  ctx.beginPath(); for (const [x, y] of pts) { ctx.moveTo(bw * x + 8, L * y); ctx.arc(bw * x, L * y, 8, 0, 7); } ctx.stroke(); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, -L * 0.48, bw * (0.52 + belly * 0.5), L * 0.56, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = COTTON_SH; ctx.beginPath(); ctx.ellipse(-bw * 0.36, -L * 0.45, bw * 0.16, L * 0.44, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#a3abb5'; ctx.lineWidth = 1.3; ctx.beginPath();
+  for (const [x, y] of [[-0.1, -0.8], [0.2, -0.55], [-0.15, -0.3], [0.25, -0.15], [0.05, -0.65]]) { ctx.moveTo(bw * x, L * y); ctx.quadraticCurveTo(bw * x + 4, L * y - 4, bw * x + 8, L * y); }
   ctx.stroke();
-  // green cotton-boll calyx + stem on top
-  ctx.fillStyle = '#5fb84a'; ctx.strokeStyle = INK; ctx.lineWidth = 2;
-  for (const an of [-2.75, -2.05, -1.57, -1.09, -0.39]) { const tx = Math.cos(an) * 26, ty = -RY + 2 + Math.sin(an) * 16; ctx.beginPath(); ctx.moveTo(Math.cos(an - 0.5) * 8, -RY + 2 + Math.sin(an - 0.5) * 5); ctx.quadraticCurveTo(Math.cos(an - 0.25) * 22, -RY + 2 + Math.sin(an - 0.25) * 14, tx, ty); ctx.quadraticCurveTo(Math.cos(an + 0.25) * 22, -RY + 2 + Math.sin(an + 0.25) * 14, Math.cos(an + 0.5) * 8, -RY + 2 + Math.sin(an + 0.5) * 5); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-  ctx.strokeStyle = '#7a5230'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, -RY - 2); ctx.lineTo(3, -RY - 16); ctx.stroke();
-  // face (looks forward/right)
-  const ex1 = 8, ex2 = 32, ey = -22, e = o.expr || 'normal';
-  ctx.fillStyle = INK; ctx.strokeStyle = INK; ctx.lineCap = 'round';
-  if (e === 'hurt' || e === 'ko') { ctx.lineWidth = 3; ctx.beginPath(); for (const x of [ex1, ex2]) { ctx.moveTo(x - 6, ey - 6); ctx.lineTo(x + 6, ey + 6); ctx.moveTo(x + 6, ey - 6); ctx.lineTo(x - 6, ey + 6); } ctx.stroke(); }
-  else {
-    for (const x of [ex1, ex2]) { ctx.beginPath(); ctx.ellipse(x, ey, 6.5, 8, 0, 0, 7); ctx.fill(); }
-    ctx.fillStyle = '#fff'; for (const x of [ex1, ex2]) { ctx.beginPath(); ctx.arc(x + 2, ey - 3, 2.4, 0, 7); ctx.fill(); }
-    if (e === 'angry') { ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ex1 - 8, ey - 16); ctx.lineTo(ex1 + 6, ey - 11); ctx.moveTo(ex2 + 8, ey - 16); ctx.lineTo(ex2 - 6, ey - 11); ctx.stroke(); }
-  }
-  ctx.lineWidth = 2.6; ctx.strokeStyle = INK; ctx.beginPath();
-  if (e === 'angry') { ctx.fillStyle = '#7a3b3b'; ctx.ellipse(20, 2, 7, 5, 0, 0, 7); ctx.fill(); ctx.stroke(); }
-  else if (e === 'hurt' || e === 'ko') { ctx.moveTo(12, 4); ctx.quadraticCurveTo(20, -2, 28, 4); ctx.stroke(); }
-  else { ctx.moveTo(12, 0); ctx.quadraticCurveTo(16, 6, 20, 1); ctx.quadraticCurveTo(24, 6, 28, 0); ctx.stroke(); } // small "w" smile
-  if (o.team !== undefined) { ctx.fillStyle = TEAM_COLORS[o.team]; ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(-20, 20, 5, 0, 7); ctx.fill(); ctx.stroke(); }
-  ctx.restore();
-  const hand = drawArm(true, P.fa1, P.fa2);
-  ctx.restore();
-  return { hx: cx, hy: cy - RY * 0.4, hand: { x: hand.ex, y: hand.ey } };
 }
 
 // MamyPoko's original mascot suit body: puffy sky-blue cloud costume, white cloud belly patch with a star badge
