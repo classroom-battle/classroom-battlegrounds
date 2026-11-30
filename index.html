@@ -29,6 +29,7 @@ button,a,input,.tb,#stickZone{touch-action:manipulation}
 .tb,#stickZone{touch-action:none}
 .screen.on{display:flex}
 .panel{width:min(100%,1100px);max-height:100%;margin:auto}
+#scr-select .panel{max-height:none} /* 3 roster rows: the select screen scrolls instead of clipping the card */
 h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance}
 .logo{font-weight:800;font-size:clamp(38px,8vmin,84px);letter-spacing:.5px;text-align:center;color:var(--gold);
   text-shadow:0 5px 0 #b8860b,0 9px 0 #1a1030,0 0 30px rgba(255,210,63,.35);transform:rotate(-2deg)}
@@ -74,6 +75,15 @@ h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance}
 .pc.sel{border-color:var(--gold)}
 .pc.longname span{font-size:clamp(9.5px,1.55vmin,14px);letter-spacing:-.02em}
 .pc .badge{position:absolute;top:4px;left:4px;font-size:11px;font-weight:800;border-radius:8px;padding:0 6px}
+.pc .lock{display:none}
+.pc.locked canvas{filter:grayscale(1) brightness(.45)}
+.pc.locked .lock{display:flex;position:absolute;inset:6px 4px auto 4px;aspect-ratio:1;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none}
+.pc.locked .lock b{font-size:clamp(22px,5vmin,40px);line-height:1}
+.pc.locked .lock small{font-size:clamp(8.5px,1.25vmin,11px);font-weight:800;line-height:1.1;color:#ffd23f;text-shadow:0 2px 0 #120a24;padding:0 2px}
+#lobPick button.locked{opacity:.45;filter:grayscale(1)}
+.btn.boss{background:linear-gradient(#a26bff,#6f3fd0);color:#fff;box-shadow:0 5px 0 #3d1f80}
+#resUnlock{display:flex;align-items:center;gap:12px;justify-content:center;margin:6px auto 10px;padding:8px 16px;border-radius:16px;background:linear-gradient(90deg,#4a2a8a,#a26bff);font-weight:900;font-size:clamp(16px,3vmin,24px)}
+#resUnlock canvas{width:64px;height:64px}
 .preview{position:relative;background:linear-gradient(#3d2f6e,#2a1d4e);border-radius:16px;height:clamp(150px,30vmin,260px);margin-top:10px;overflow:hidden}
 .preview canvas{position:absolute;inset:0;width:100%;height:100%}
 .preview .mv{position:absolute;left:10px;bottom:8px;font-weight:800;font-size:14px;background:rgba(0,0,0,.35);padding:2px 10px;border-radius:10px}
@@ -195,6 +205,7 @@ kbd{background:#120a24;border-radius:6px;padding:1px 7px;font:700 13px "Baloo 2"
       <button class="btn gold" data-go="arena-play">Play <small>1v1 · 2v2 · 3 arenas</small></button>
       <button class="btn" data-go="roster">Character Selection</button>
       <button class="btn" data-go="practice">Practice <small>vs bots or a training dummy</small></button>
+      <button class="btn boss" data-go="boss">Boss: The Yapper <small>beat him to unlock him</small></button>
       <div class="row" style="flex-wrap:nowrap">
         <button class="btn" style="flex:1" data-go="settings">Settings</button>
         <button class="btn" style="flex:1" data-go="howto">How to Play</button>
@@ -350,6 +361,7 @@ kbd{background:#120a24;border-radius:6px;padding:1px 7px;font:700 13px "Baloo 2"
   <div class="panel card" style="max-width:640px;text-align:center">
     <h2 class="logo" id="resTitle" style="font-size:clamp(34px,7vmin,64px)"></h2>
     <p class="sub" id="resSub"></p>
+    <div id="resUnlock" style="display:none"><canvas width="120" height="120"></canvas><span>🔓 THE YAPPER UNLOCKED!</span></div>
     <div class="results" id="resList"></div>
     <div class="row">
       <button class="btn gold" id="rematch">Rematch</button>
@@ -363,20 +375,22 @@ kbd{background:#120a24;border-radius:6px;padding:1px 7px;font:700 13px "Baloo 2"
 <div id="rotate">Turn your phone sideways to fight ↻</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="core.js?v=20261129c"></script>
-<script src="perf.js?v=20261129c"></script>
-<script src="audio.js?v=20261129c"></script>
-<script src="input.js?v=20261129c"></script>
-<script src="fx.js?v=20261129c"></script>
-<script src="render.js?v=20261129c"></script>
-<script src="arenas.js?v=20261129c"></script>
-<script src="fighter.js?v=20261129c"></script>
-<script src="characters.js?v=20261129c"></script>
-<script src="bot.js?v=20261129c"></script>
-<script src="newchars.js?v=20261129c"></script>
-<script src="footballer.js?v=20261129c"></script>
-<script src="net.js?v=20261129c"></script>
-<script src="game.js?v=20261129c"></script>
-<script src="ui.js?v=20261129c"></script>
+<script src="core.js?v=20261130a"></script>
+<script src="perf.js?v=20261130a"></script>
+<script src="audio.js?v=20261130a"></script>
+<script src="input.js?v=20261130a"></script>
+<script src="fx.js?v=20261130a"></script>
+<script src="render.js?v=20261130a"></script>
+<script src="arenas.js?v=20261130a"></script>
+<script src="fighter.js?v=20261130a"></script>
+<script src="characters.js?v=20261130a"></script>
+<script src="bot.js?v=20261130a"></script>
+<script src="newchars.js?v=20261130a"></script>
+<script src="footballer.js?v=20261130a"></script>
+<script src="update06.js?v=20261130a"></script>
+<script src="boss.js?v=20261130a"></script>
+<script src="net.js?v=20261130a"></script>
+<script src="game.js?v=20261130a"></script>
+<script src="ui.js?v=20261130a"></script>
 </body>
 </html>

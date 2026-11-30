@@ -345,6 +345,7 @@ const HEADS = {
   }
 };
 
+let HEAD_OPT = {}; // extra per-draw options for heads (e.g. Yangzi's cap is off while it's thrown)
 function drawHead(ctx, id, R, expr) { HEADS[id](ctx, R, expr); }
 
 // ---------- BODY ----------
@@ -397,7 +398,9 @@ function drawBody(ctx, ch, P, o = {}) {
   } else { fl = [P.fl1, P.fl2]; bl = [P.bl1, P.bl2]; }
 
   const drawLeg = (x, a) => {
-    const r = limb(ctx, x, hipY, a[0], a[1], SKEL.th, SKEL.sh, 15, UNIFORM.shorts, ch.legSkin || skin, 0.62);
+    const shortsC = o.big && ch.diaper ? '#f7fbff' : ch.shorts || UNIFORM.shorts;
+    const r = limb(ctx, x, hipY, a[0], a[1], SKEL.th, SKEL.sh, 15, shortsC, ch.legSkin || skin, 0.62);
+    if (ch.stripe) { ctx.strokeStyle = ch.stripe; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x + Math.sin(a[0] * D2R) * 6, hipY + Math.cos(a[0] * D2R) * 6); ctx.lineTo(r.kx, r.ky); ctx.lineTo(r.ex - Math.sin(a[1] * D2R) * 8, r.ey - Math.cos(a[1] * D2R) * 8); ctx.stroke(); } // trouser stripe
     const ang = a[1] * D2R;
     if (ch.feet === 'web') { // orange webbed duck feet instead of socks and shoes
       ctx.fillStyle = '#ff9f1c'; ctx.strokeStyle = INK; ctx.lineWidth = 2;
@@ -410,7 +413,7 @@ function drawBody(ctx, ch, P, o = {}) {
       const kx = r.ex - Math.sin(ang) * 30, ky = r.ey - Math.cos(ang) * 30, bx = r.ex - Math.sin(ang) * 24, by = r.ey - Math.cos(ang) * 24;
       ctx.strokeStyle = ch.sock; ctx.lineWidth = 15; ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(r.ex, r.ey); ctx.stroke();
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 15; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + Math.sin(ang) * 3, by + Math.cos(ang) * 3); ctx.stroke();
-    } else { ctx.strokeStyle = UNIFORM.sock; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(r.ex, r.ey); ctx.stroke(); }
+    } else { ctx.strokeStyle = ch.sockC || UNIFORM.sock; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(r.ex, r.ey); ctx.stroke(); }
     ctx.fillStyle = ch.shoe || UNIFORM.shoe; ctx.strokeStyle = INK; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(r.ex + 6, r.ey + 2, 12, 6, 0, 0, 7); ctx.fill(); ctx.stroke();
     if (ch.studs) { // football boots: coloured stripe + studs
@@ -422,12 +425,17 @@ function drawBody(ctx, ch, P, o = {}) {
     const ox = shx + (front ? 3 : -3), oy = shy + 4;
     if (front && ch.id === 'minipi') return drawMechArm(ctx, ox, oy, a1, a2, P);
     const r = ch.jacket ? limb(ctx, ox, oy, a1, a2, SKEL.ua, SKEL.fa - 3, 12, null, ch.jacket, 0.6)
-      : limb(ctx, ox, oy, a1, a2, SKEL.ua, SKEL.fa, 11, UNIFORM.shirt, skin, 0.6);
+      : ch.longSleeve ? limb(ctx, ox, oy, a1, a2, SKEL.ua, SKEL.fa, 12, null, ch.shirt, 0.6)
+      : limb(ctx, ox, oy, a1, a2, SKEL.ua, SKEL.fa, 11, ch.shirt || UNIFORM.shirt, skin, 0.6);
+    if (ch.longSleeve) { ctx.strokeStyle = '#e8c35a'; ctx.lineWidth = 3; const cx = r.kx + (r.ex - r.kx) * 0.78, cy = r.ky + (r.ey - r.ky) * 0.78; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, 7); ctx.stroke(); } // gold cuff
     // fist
-    ctx.fillStyle = skin; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.fillStyle = ch.glove || skin; ctx.strokeStyle = INK; ctx.lineWidth = 2;
     const fs = (P.fist && front) ? P.fist : 1;
     ctx.beginPath(); ctx.arc(r.ex, r.ey, 7.5 * fs, 0, 7); ctx.fill(); ctx.stroke();
     if (front && ch.id === 'conductor') drawBaton(ctx, r.ex, r.ey, a2, P.baton || 34);
+    if (front && ch.sword) drawSword(ctx, r.ex, r.ey, a2, P.sword || 0);
+    if (front && P.pot > 0.3) drawPot(ctx, r.ex, r.ey, P.pot);
+    if (!front && ch.ladle) drawLadle(ctx, r.ex, r.ey, a2);
     if (front && fs > 1.2) { ctx.fillStyle = 'rgba(255,80,40,.35)'; ctx.beginPath(); ctx.arc(r.ex, r.ey, 7.5 * fs + 6, 0, 7); ctx.fill(); }
     return r;
   };
@@ -436,7 +444,7 @@ function drawBody(ctx, ch, P, o = {}) {
   // torso
   ctx.save(); ctx.translate(0, hipY); ctx.rotate(lean);
   const L = SKEL.torso, belly = ch.belly || 0;
-  ctx.fillStyle = UNIFORM.shirt; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+  ctx.fillStyle = ch.shirt || UNIFORM.shirt; ctx.strokeStyle = INK; ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(-bw * 0.45, 4);
   ctx.quadraticCurveTo(-bw * 0.6, -L * 0.5, -bw * 0.5, -L - 2);
@@ -444,7 +452,9 @@ function drawBody(ctx, ch, P, o = {}) {
   ctx.quadraticCurveTo(bw * (0.62 + belly), -L * 0.45, bw * 0.48, 4);
   ctx.closePath(); ctx.fill(); ctx.stroke();
   // shading & details
-  ctx.fillStyle = UNIFORM.shirtShade; ctx.beginPath(); ctx.moveTo(-bw * 0.45, 4); ctx.quadraticCurveTo(-bw * 0.58, -L * 0.5, -bw * 0.48, -L); ctx.lineTo(-bw * 0.25, -L); ctx.quadraticCurveTo(-bw * 0.35, -L * 0.5, -bw * 0.25, 4); ctx.fill();
+  ctx.fillStyle = ch.shirtShade || UNIFORM.shirtShade; ctx.beginPath(); ctx.moveTo(-bw * 0.45, 4); ctx.quadraticCurveTo(-bw * 0.58, -L * 0.5, -bw * 0.48, -L); ctx.lineTo(-bw * 0.25, -L); ctx.quadraticCurveTo(-bw * 0.35, -L * 0.5, -bw * 0.25, 4); ctx.fill();
+  if (ch.guard) drawGuardTunic(ctx, bw, L);
+  else {
   // collar
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-6, -L - 6); ctx.lineTo(4, -L + 6); ctx.lineTo(12, -L - 5); ctx.closePath(); ctx.fill(); ctx.stroke();
   // button placket
@@ -455,6 +465,8 @@ function drawBody(ctx, ch, P, o = {}) {
   // belt
   ctx.fillStyle = UNIFORM.belt; ctx.fillRect(-bw * 0.47, -3, bw * 0.95, 7);
   ctx.fillStyle = '#d8c27a'; ctx.fillRect(bw * 0.12, -3, 7, 7);
+  if (ch.mic) { ctx.fillStyle = '#9aa0aa'; ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(bw * 0.12, -L + 2, 5.5, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#5d636e'; ctx.fillRect(bw * 0.12 - 1.5, -L + 6, 3, 5); } // fluffy clip-on mic
+  }
   // Grandfather's open black jacket / the companion's knitted vest, worn over the school shirt
   if (ch.jacket || ch.vest) {
     const c = ch.jacket || ch.vest, w = ch.jacket ? 0.3 : 0.34;
@@ -466,9 +478,16 @@ function drawBody(ctx, ch, P, o = {}) {
   // team stripe on sleeve-side (shoulder badge)
   if (o.team !== undefined) { ctx.fillStyle = TEAM_COLORS[o.team]; ctx.beginPath(); ctx.arc(-bw * 0.2, -L + 8, 4, 0, 7); ctx.fill(); }
   ctx.restore();
-  // shorts hip block
-  ctx.fillStyle = UNIFORM.shorts; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+  // shorts hip block (MamyPoko's big form: a giant puffy nappy with a blue waistband)
+  if (o.big && ch.diaper) {
+    ctx.fillStyle = '#f7fbff'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(-bw * 0.62, hipY - 2); ctx.lineTo(bw * 0.64, hipY - 2); ctx.quadraticCurveTo(bw * 0.78, hipY + 22, bw * 0.3, hipY + 28); ctx.quadraticCurveTo(0, hipY + 34, -bw * 0.3, hipY + 28); ctx.quadraticCurveTo(-bw * 0.78, hipY + 22, -bw * 0.62, hipY - 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#7ec8ff'; ctx.fillRect(-bw * 0.6, hipY - 2, bw * 1.22, 6);
+    ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(bw * 0.05, hipY + 14, 4, 0, 7); ctx.fill();
+  } else {
+  ctx.fillStyle = ch.shorts || UNIFORM.shorts; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.moveTo(-bw * 0.46, hipY + 2); ctx.lineTo(bw * 0.48, hipY + 2); ctx.lineTo(bw * 0.42, hipY + 16); ctx.lineTo(-bw * 0.42, hipY + 16); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
   drawLeg(4, fl);
   // head
   const R = ch.headR;
@@ -476,7 +495,7 @@ function drawBody(ctx, ch, P, o = {}) {
   ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(shx, shy); ctx.lineTo(hx, hy + R * 0.5); ctx.stroke();
   ctx.strokeStyle = skin; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(shx, shy); ctx.lineTo(hx, hy + R * 0.5); ctx.stroke();
   ctx.save(); ctx.translate(hx, hy); ctx.rotate(((P.head || 0) + (P.lean || 0) * 0.4) * D2R);
-  drawHead(ctx, ch.id, R, o.expr || 'normal');
+  HEAD_OPT = o; drawHead(ctx, ch.id, R, o.expr || 'normal'); HEAD_OPT = {};
   ctx.restore();
   const hand = drawArm(true, P.fa1, P.fa2);
   ctx.restore();

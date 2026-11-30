@@ -52,6 +52,11 @@ const G = {
         f.human = sl.pid === Net.pid;
       });
       this.netGuest = guest;
+    } else if (cfg.mode === 'boss') {
+      // UPDATE 06: boss stage — the player against The Yapper (boss HP, boss AI, three phases)
+      const p = mk(cfg.p1, 0, Input.p1, SP['1v1'][0], { tag: 'P1' }); p.human = true;
+      const b = mk('yapper', 1, new Controller(), SP['1v1'][1], { tag: 'BOSS', bot: true, hp: BOSS.hp, boss: true });
+      this.bots.push(new BossBot(b)); this.bossPhase = 1; this.bossPhaseT = 0;
     } else if (cfg.mode === '2v2') {
       const p = mk(cfg.p1, 0, Input.p1, SP['2v2'][0], { tag: 'P1' }); p.human = true;
       const ally = mk(cfg.ally, 0, new Controller(), SP['2v2'][1], { tag: 'CPU', bot: true }); botCtrl(ally, lvl);
@@ -65,7 +70,7 @@ const G = {
       if (cfg.local2p) e.human = true; else botCtrl(e, lvl);
       if (isPractice) { p.practiceRefill = true; p.practiceInvincible = true; e.practiceInvincible = true; }
     }
-    this.timer = cfg.mode === 'practice' ? Infinity : (cfg.mode === '2v2' ? 120 : 99) * 60;
+    this.timer = cfg.mode === 'practice' ? Infinity : (cfg.mode === 'boss' ? BOSS.time : cfg.mode === '2v2' ? 120 : 99) * 60;
     this.phase = 'intro'; this.phaseT = 0; this.slowmo = 1; this.paused = false; this.result = null;
     this.cam.x = 900; this.cam.y = 500;
     UI.onMatchStart(this);
@@ -93,6 +98,8 @@ const G = {
   endMatch(winTeam, how) {
     this.phase = 'ko'; this.phaseT = 0; this.slowmo = 0.35; this.slowT = 50;
     this.result = { winTeam, how };
+    // UPDATE 06: only a real KO win in the boss stage unlocks The Yapper (entering, losing or time-out never do)
+    if (this.config.mode === 'boss' && !Net.active && how === 'KO' && winTeam === 0) { this.result.unlockNew = !Unlocks.set.yapper; Unlocks.unlock('yapper'); this.result.bossWin = true; }
     FX.flash = 8;
   },
 
@@ -155,7 +162,7 @@ const G = {
       if (this.timer <= 0) {
         const hp = t => this.fighters.filter(f => f.team === t && !f.summon).reduce((s, f) => s + f.hp, 0);
         const a = hp(0), b = hp(1);
-        this.endMatch(a >= b ? 0 : 1, 'TIME');
+        this.endMatch(this.config.mode === 'boss' ? 1 : a >= b ? 0 : 1, 'TIME'); // the boss can't be beaten on time
       }
     }
     if (this.phase === 'ko') {
@@ -365,7 +372,9 @@ const G = {
     const teams = [0, 1].map(t => this.fighters.filter(f => f.team === t && !f.summon));
     const ink = 'rgba(20,14,40,.9)';
     const pipRow = !this.touch && this.fighters.some(f => f.human); // keyboard cooldown row reserved on both sides
+    const bossMode = this.config && this.config.mode === 'boss';
     for (const t of [0, 1]) {
+      if (bossMode && t === 1) continue; // the boss gets its own bar instead
       const side = t === 0 ? 1 : -1, edge = t === 0 ? 0 : VW;
       const X = v => edge + side * v; // mirrored x: distance from this side's screen edge
       teams[t].forEach((f, i) => {
@@ -410,7 +419,9 @@ const G = {
     this.textAt(ctx, this.timer === Infinity ? '∞' : String(Math.ceil(this.timer / 60)), cx, L.timerY + L.timerH / 2);
     if (this.config && this.config.mode !== '1v1') {
       ctx.font = '700 12px "Baloo 2", system-ui'; ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = ink;
-      this.textAt(ctx, this.config.mode === '2v2' ? '2 VS 2' : 'PRACTICE · ' + (BOT_LEVELS[this.config.difficulty] ? BOT_LEVELS[this.config.difficulty].label : 'Dummy'), cx, Math.max(L.pauseY + L.pauseH, (this.pauseBottom || 0) / k) + 13, 'center', 3);
+      const ly = Math.max(L.pauseY + L.pauseH, (this.pauseBottom || 0) / k) + 13;
+      this.textAt(ctx, this.config.mode === '2v2' ? '2 VS 2' : bossMode ? 'BOSS FIGHT' : 'PRACTICE · ' + (BOT_LEVELS[this.config.difficulty] ? BOT_LEVELS[this.config.difficulty].label : 'Dummy'), cx, ly, 'center', 3);
+      if (bossMode) drawBossBar(this, ctx, VW, ly + 34);
     }
     // combo counters for humans (mirrored: [number][HITS] on the left, [HITS][number] on the right)
     for (const f of this.fighters) {
@@ -446,10 +457,11 @@ const G = {
   },
   hpBar(ctx, f, bx, y, w, h, t) {
     ctx.fillStyle = 'rgba(20,14,40,.75)'; this.pill(ctx, bx - 4, y - 4, w + 8, h + 8, 8); ctx.fill();
-    const pct = f.hp / 100, dp = clamp(f.dispHp / 100, 0, 1);
+    const mh = f.maxHp || 100, pct = f.hp / mh, dp = clamp(f.dispHp / mh, 0, 1);
     const fillX = p => t === 0 ? bx : bx + w * (1 - p);
     ctx.fillStyle = '#fff'; ctx.fillRect(fillX(dp), y, w * dp, h);
     ctx.fillStyle = this.barGrad(ctx, y, h, pct > 0.4 ? 0 : pct > 0.2 ? 1 : 2); ctx.fillRect(fillX(pct), y, w * pct, h);
+    if (f.shield > 0) { const sp = clamp(f.shield / mh, 0, 1); ctx.fillStyle = 'rgba(170,225,255,.85)'; ctx.fillRect(t === 0 ? bx : bx + w * (1 - sp), y, w * sp, h * 0.45); } // transformation shield
   },
   guardBar(ctx, f, bx, y, w, h, t) {
     const p = clamp(f.guard / GUARD.max, 0, 1);

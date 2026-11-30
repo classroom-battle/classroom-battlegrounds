@@ -91,7 +91,29 @@ const SFX = (() => {
     kick: () => { tone(180, 0.09, 'sine', 0.45, 70); noise(0.07, 0.3, 1500, 'bandpass'); },
     fireshot: () => { tone(120, 0.35, 'sawtooth', 0.12, 50); noise(0.4, 0.45, 900); tone(200, 0.12, 'sine', 0.5, 60); },
     whoosh: () => noise(0.22, 0.2, 1200, 'bandpass', 0, 0.9),
-    summon: () => { [392, 523, 659, 784].forEach((f, i) => tone(f, 0.18, 'triangle', 0.08, null, i * 0.07)); }
+    summon: () => { [392, 523, 659, 784].forEach((f, i) => tone(f, 0.18, 'triangle', 0.08, null, i * 0.07)); },
+    // Update 06
+    punch_yangzi: () => { tone(820, 0.05, 'square', 0.06, 500); noise(0.06, 0.22, 2600); },
+    punch_mamypoko: () => { tone(300, 0.08, 'sine', 0.3, 160); noise(0.06, 0.2, 1400); },
+    punch_love: () => { tone(900, 0.04, 'triangle', 0.08, 600); noise(0.05, 0.2, 3000); },
+    punch_chef: () => { tone(420, 0.06, 'triangle', 0.12, 260); noise(0.06, 0.22, 1800); },
+    punch_yapper: () => { tone(260, 0.07, 'sawtooth', 0.06, 180); noise(0.07, 0.24, 1500); },
+    sword: () => { noise(0.12, 0.25, 5000, 'highpass'); tone(1400, 0.12, 'sine', 0.06, 2200); },
+    hatthrow: () => { noise(0.25, 0.16, 1600, 'bandpass', 0, 1.5); },
+    salute: () => { [220, 220, 330].forEach((f, i) => tone(f, 0.16, 'sawtooth', 0.11, f * 0.9, i * 0.13)); noise(0.35, 0.25, 700, 'bandpass', 0.05); },
+    headbutt: () => { tone(110, 0.16, 'sine', 0.6, 60); noise(0.1, 0.35, 900); },
+    cotton: () => { noise(0.3, 0.12, 2500, 'lowpass'); tone(700, 0.12, 'sine', 0.05, 900); },
+    transform: () => { [262, 330, 392, 523, 659].forEach((f, i) => tone(f, 0.2, 'triangle', 0.1, null, i * 0.08)); noise(0.6, 0.15, 3000, 'bandpass', 0.1); },
+    spin: () => { noise(0.3, 0.16, 900, 'bandpass', 0, 3); },
+    plate: () => { tone(1800, 0.08, 'triangle', 0.08, 1500); noise(0.08, 0.2, 3500, 'highpass'); },
+    cheese: () => { tone(90, 0.3, 'sine', 0.5, 40); noise(0.5, 0.35, 500); tone(160, 0.25, 'sawtooth', 0.06, 70, 0.08); },
+    splash: () => { noise(0.45, 0.4, 2200, 'bandpass', 0, 0.6); tone(240, 0.2, 'sine', 0.15, 120); },
+    sizzle: () => noise(0.18, 0.1, 6000, 'highpass'),
+    laugh: () => { [520, 480, 540, 470].forEach((f, i) => tone(f, 0.08, 'sawtooth', 0.06, f * 0.8, i * 0.1)); },
+    clap: () => { noise(0.06, 0.45, 2200, 'bandpass', 0, 1.2); tone(150, 0.08, 'sine', 0.2, 80); },
+    talk: () => { for (let i = 0; i < 6; i++) tone(240 + Math.random() * 260, 0.06, 'square', 0.035, null, i * 0.07); },
+    boss: () => { tone(80, 0.9, 'sawtooth', 0.12, 50); tone(120, 0.9, 'square', 0.05, 60, 0.1); noise(0.8, 0.2, 400); },
+    unlock: () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.25, 'triangle', 0.1, null, i * 0.1)); }
   };
   function play(name) { try { if (lib[name]) lib[name](); } catch (e) {} }
   return { init, play };

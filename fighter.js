@@ -2,7 +2,7 @@
 // ===== COMBAT: hit resolution, blocking, combos, damage/stun/knockback scaling =====
 let FID = 0;
 const BASE_POSE = { lean: 6, hy: 4, head: 0, fa1: 35, fa2: 140, ba1: 20, ba2: 150, ik: 1, ffx: 16, ffy: 0, bfx: -16, bfy: 0,
-  fl1: 10, fl2: 0, bl1: -10, bl2: 0, fist: 1, baton: 34, mechExt: 0, mechScale: 1, clawOpen: 0.3 };
+  fl1: 10, fl2: 0, bl1: -10, bl2: 0, fist: 1, baton: 34, mechExt: 0, mechScale: 1, clawOpen: 0.3, sword: 0, pot: 0 };
 const POSE_KEYS = Object.keys(BASE_POSE);
 const pose = o => Object.assign({}, BASE_POSE, o);
 // keyframe interpolation: frames = [[t, {..}], ...]
@@ -61,12 +61,18 @@ class Fighter {
     this._hb = { x: 0, y: 0, w: 0, h: 0 }; this.coyote = 0;
     this.guard = GUARD.max; this.guardDelay = 0; this.guardLocked = false; this.guardFlash = 0; this._box = { x: 0, y: 0, w: 0, h: 0 }; this.lblT = 0;
     this.px = this.x; this.py = this.y;
+    // UPDATE 06 status effects (all timed in frames, refreshed rather than stacked)
+    this.cotton = 0; this.dizzy = 0; this.dizzyImm = 0; this.burn = 0; this.burnTick = 0; this.burnBy = null;
+    this.saluteT = 0; this.saluteImm = 0; this.talkSlow = 0; this.talkT = 0; this.big = 0; this.shield = 0; this.hatOff = 0; this.boss = !!opts.boss;
   }
   get alive() { return this.state !== 'ko'; }
-  get height() { return this.ch.height; }
+  get height() { return this.ch.height * this.bodyScale(); }
+  bodyScale() { return this.big > 0 ? 1.18 : this.boss ? 1.15 : 1; } // MamyPoko's big form / the boss are drawn (and hit) bigger
   get cx() { return this.x; }
   get cy() { return this.y - this.height * 0.55; }
-  speedMul() { return this.slow > 0 ? 0.65 : 1; } // Musical Circle slow (was 0.55)
+  // movement debuffs don't multiply together: the strongest active one wins
+  speedMul() { let m = 1; if (this.slow > 0) m = 0.65; if (this.talkSlow > 0) m = Math.min(m, 0.6); if (this.cotton > 0) m = Math.min(m, 0.45); return m; } // Musical Circle 0.65, Endless Talking 0.6, Cotton 0.45
+  jumpMul() { return this.cotton > 0 ? 0.74 : 1; } // cotton makes jumps much lower (and slower in the air via speedMul)
   // Hurtbox is written into a reused rect (no allocation in the collision loops).
   hurtbox() {
     const h = this.height, w = this.ch.hurtW, r = this._hb, s = this.state;
@@ -111,6 +117,7 @@ class Fighter {
     if (this.sweat > 0) this.sweat--;
     if (this.dropT > 0) this.dropT--;
     if (this.coyote > 0) this.coyote--;
+    this.updateStatus(g);
     this.updateGuard();
     if (this.flash > 0) this.flash--;
     if (this.comboShow.t > 0) this.comboShow.t--;
@@ -140,6 +147,28 @@ class Fighter {
       this.breakout(g); return;
     }
 
+    const flip = this.dizzy > 0 && c.mx; // Blue Cheese dizziness: left and right are swapped for a moment
+    if (flip) c.mx = -c.mx;
+    this.updateState(g, s);
+    if (flip) c.mx = -c.mx;
+  }
+  updateStatus(g) {
+    if (this.cotton > 0) this.cotton--;
+    if (this.dizzy > 0) { if (--this.dizzy === 0) this.dizzyImm = 90; } else if (this.dizzyImm > 0) this.dizzyImm--;
+    if (this.saluteT > 0) { this.saluteT--; if (this.state !== 'stunned') this.saluteT = 0; }
+    if (this.saluteImm > 0) this.saluteImm--;
+    if (this.talkSlow > 0) this.talkSlow--;
+    if (this.talkT > 0) this.talkT--;
+    if (this.hatOff > 0 && --this.hatOff === 0) {} // safety: the hat always comes back
+    if (this.big > 0 && --this.big === 0) { this.shield = 0; FX.ring(this.x, this.y - 70, '#bfe6ff', 90, 16, 5); FX.label(this.cx, this.textY(14), 'BACK TO NORMAL', '#bfe6ff', 16); }
+    if (this.burn > 0 && this.alive) { // Boiling Water: small periodic damage, ends with the timer (refreshed, never stacked)
+      this.burn--; this.burnTick++;
+      if (this.burnTick % 40 === 0 && this.burnBy) Combat.dot(this.burnBy, this, 1.5, g, '#ff8a5c');
+      if (this.burn === 0) this.burnBy = null;
+    }
+  }
+  updateState(g, s) {
+    const c = this.ctrl;
     switch (s) {
       case 'hitstun': case 'blockstun':
         if (--this.hitstun <= 0) this.setState(this.grounded ? 'idle' : 'fall');
@@ -195,7 +224,7 @@ class Fighter {
     if (c.buffered('jump')) {
       if (this.grounded) { c.consume('jump'); this.setState('jumpsquat'); FX.dust(this.x, this.y, 3); return this.physics(g); } // short visible take-off crouch
       else if (this.coyote > 0) { c.consume('jump'); this.coyote = 0; this.launchJump(1); } // walked off a ledge a moment ago: still a full jump
-      else if (this.jumpsLeft > 0 && this.st > 3) { c.consume('jump'); this.vy = -ch.jump * 0.88; this.jumpsLeft--; this.setState('jump'); SFX.play('jump'); FX.ring(this.x, this.y, '#fff', 30, 12, 3); }
+      else if (this.jumpsLeft > 0 && this.st > 3) { c.consume('jump'); this.vy = -ch.jump * 0.88 * this.jumpMul(); this.jumpsLeft--; this.setState('jump'); SFX.play('jump'); FX.ring(this.x, this.y, '#fff', 30, 12, 3); }
     }
     // block
     if (wantBlock) { this.setState('block'); this.vx *= 0.7; this.physics(g); return; }
@@ -281,7 +310,7 @@ class Fighter {
   }
   launchJump(squatFrames) {
     const c = this.ctrl, ch = this.ch;
-    this.vy = -ch.jump; this.grounded = false; this.jumpsLeft = ch.jumps - 1; this.coyote = 0;
+    this.vy = -ch.jump * this.jumpMul(); this.grounded = false; this.jumpsLeft = ch.jumps - 1; this.coyote = 0;
     // carry the stick direction into the jump so running jumps feel natural
     const dir = Math.abs(c.mx) > 0.15 ? sign(c.mx) : 0;
     if (dir && Math.abs(this.vx) < ch.walk) this.vx = dir * ch.walk;
@@ -452,7 +481,8 @@ class Fighter {
       case 'block': return pose({ hy: 14, lean: -2, fa1: 70, fa2: 175, ba1: 60, ba2: 170, ffx: 20, bfx: -18, fist: 1.1 });
       case 'blockstun': return pose({ hy: 16, lean: -10, fa1: 70, fa2: 175, ba1: 60, ba2: 170, ffx: 18, bfx: -22 });
       case 'hitstun': this.expr = 'hurt'; return pose({ lean: -22, head: -18, hy: 8, fa1: -40, fa2: -10, ba1: -60, ba2: -30, ffx: 22, bfx: -10 });
-      case 'stunned': this.expr = 'hurt'; return pose({ lean: Math.sin(F * 0.15) * 12, head: Math.sin(F * 0.15 + 1) * 20, hy: 12, fa1: 5, fa2: 0, ba1: -5, ba2: 0 });
+      case 'stunned': if (this.saluteT > 0) { this.expr = 'normal'; return pose({ hy: -2, lean: -4, head: -6, fa1: 128, fa2: 222, ba1: -4, ba2: -2, ffx: 6, bfx: -6, fist: 0.9 }); } // Attention Command: stiff salute
+        this.expr = 'hurt'; return pose({ lean: Math.sin(F * 0.15) * 12, head: Math.sin(F * 0.15 + 1) * 20, hy: 12, fa1: 5, fa2: 0, ba1: -5, ba2: 0 });
       case 'launched': this.expr = 'hurt'; return pose({ ik: 0, lean: -30, head: -20, fa1: 160, fa2: 200, ba1: -150, ba2: -170, fl1: 50, fl2: 20, bl1: 20, bl2: -20 });
       case 'grabbed': case 'pinned': this.expr = 'hurt'; return pose({ ik: 0, lean: -10, fa1: 120, fa2: 150, ba1: 100, ba2: 130, fl1: 15, fl2: 5, bl1: -15, bl2: -10 });
       case 'knockdown': this.expr = 'hurt'; return pose({ ik: 0, lean: 0, fa1: 140, fa2: 160, ba1: -40, ba2: -60, fl1: 20, fl2: 0, bl1: -10, bl2: 0 });
@@ -510,9 +540,10 @@ class Fighter {
       }
       ctx.globalAlpha = 1;
     }
+    if (this.cotton > 0 || this.dizzy > 0 || this.burn > 0 || this.shield > 0) drawStatus(ctx, this);
     // slow debuff notes, stun stars
     if (this.slow > 0 && !this.sweat) { ctx.fillStyle = '#b388ff'; ctx.font = '700 18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('♪', this.x + Math.sin(FRAME * 0.1) * 26, this.y - this.height - 14 + Math.cos(FRAME * 0.1) * 6); }
-    if (this.state === 'stunned') {
+    if (this.state === 'stunned' && !this.saluteT) {
       for (let i = 0; i < 3; i++) {
         const a = FRAME * 0.12 + i * 2.1, sx = this.x + Math.cos(a) * 26, sy = this.y - this.height - 8 + Math.sin(a) * 7;
         ctx.fillStyle = '#ffe14d'; ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.beginPath();
@@ -540,9 +571,10 @@ class Fighter {
       else { ctx.translate(0, -14 * Math.min(1, Math.abs(rot) / 90)); ctx.rotate(rot * D2R); }
     }
     if (ghost) ctx.globalAlpha *= 0.5;
-    const info = drawBody(ctx, this.ch, P, { team: this.team, expr: ghost ? 'normal' : this.expr });
+    const k = this.bodyScale(); if (k !== 1) ctx.scale(k, k); // MamyPoko transformation / boss: bigger body
+    const info = drawBody(ctx, this.ch, P, { team: this.team, expr: ghost ? 'normal' : this.expr, hatOff: this.hatOff > 0, big: this.big > 0, talk: this.talkT > 0 });
     ctx.restore();
-    if (!ghost) this.handPos = info.hand ? { x: x + info.hand.x * facing, y: y + info.hand.y } : { x, y: y - 90 };
+    if (!ghost) this.handPos = info.hand ? { x: x + info.hand.x * facing * k, y: y + info.hand.y * k } : { x, y: y - 90 };
   }
   groundBelow() { return WORLD.floor; } // the main fighting ground is the only floor
 }
@@ -598,7 +630,7 @@ const Combat = {
     const dScale = Math.max(0.3, 1 - 0.09 * (n - 1));
     const sScale = Math.max(0.45, 1 - 0.07 * (n - 1));
     const kScale = 1 + 0.035 * (n - 1);
-    const mul = att.slow > 0 ? 0.8 : 1; // musical circle debuff reduces outgoing damage (was 0.7)
+    const mul = (att.slow > 0 ? 0.8 : 1) * (att.big > 0 ? 1.3 : 1) * (att.boss ? BOSS.dmgMul : 1); // musical circle debuff reduces outgoing damage; MamyPoko's big form hits 30% harder; boss tuning
     const dmg = Math.max(0.5, h.dmg * dScale * mul);
     this.damage(att, tgt, dmg, h);
     tgt.combo.dmg += dmg;
@@ -609,8 +641,9 @@ const Combat = {
     // anti-infinite: hard cap forces a knockdown
     let kind = h.kind || 'hit';
     if (n >= 11 || tgt.combo.dmg >= 42) { kind = 'launch'; tgt.combo.limit = true; }
-    let kbx = (h.kb ? h.kb[0] : 3) * kScale * tgt.ch.weight;
-    let kby = (h.kb ? h.kb[1] : 0) * kScale * tgt.ch.weight;
+    const heavy = tgt.big > 0 ? 0.75 : tgt.boss ? 0.7 : 1; // big MamyPoko / the boss are pushed around less
+    let kbx = (h.kb ? h.kb[0] : 3) * kScale * tgt.ch.weight * heavy;
+    let kby = (h.kb ? h.kb[1] : 0) * kScale * tgt.ch.weight * heavy;
     if (tgt.combo.limit) { kbx = Math.max(kbx, 9); kby = Math.max(kby, 9); }
     const stun = Math.round((h.stun || 14) * sScale);
     tgt.facing = -dir;
@@ -645,7 +678,7 @@ const Combat = {
   },
   blockHit(att, tgt, h, dir, g) {
     const cat = this.category(att, h);
-    const mul = att.slow > 0 ? 0.8 : 1;
+    const mul = (att.slow > 0 ? 0.8 : 1) * (att.big > 0 ? 1.3 : 1);
     // consecutive blocked hits scale down like a combo does, so blocking a long string is never worse than eating it
     tgt.blockChain = FRAME - (tgt.lastBlockF || -999) < 40 ? (tgt.blockChain || 0) + 1 : 1; tgt.lastBlockF = FRAME;
     const chainScale = Math.max(0.3, 1 - 0.09 * (tgt.blockChain - 1));
@@ -674,12 +707,27 @@ const Combat = {
     att.hitstop = tgt.hitstop = 9;
   },
   damage(att, tgt, dmg, h, chip) {
+    if (tgt.shield > 0) { const a = Math.min(tgt.shield, dmg); tgt.shield -= a; dmg -= a; if (tgt.shield <= 0.01) { tgt.shield = 0; FX.ring(tgt.cx, tgt.cy, '#bfe6ff', 70, 12, 4); } if (dmg <= 0) { FX.dmgText(tgt.cx, tgt.textY(0), Math.round(a * 10) / 10 + '', '#bfe6ff', false); return; } } // transformation shield soaks damage first
     if (tgt.practiceInvincible) dmg = Math.min(dmg, Math.max(0, tgt.hp - 1));
     tgt.hp = Math.max(0, tgt.hp - dmg);
     att.stats.dmg += dmg;
     const r = Math.round(dmg * 10) / 10;
     FX.dmgText(tgt.cx, tgt.textY(0), chip ? r.toFixed(1) : (r % 1 ? r.toFixed(1) : String(r)), chip ? '#9be7ff' : dmg >= 12 ? '#ff5e5e' : dmg >= 6 ? '#ffb347' : '#fff', dmg >= 14);
     if (!chip) SFX.play('hurt');
+  },
+  // damage over time (burn, sound waves): no hitstun, no combo count, can still finish a fighter
+  dot(att, tgt, dmg, g, color) {
+    if (!tgt.alive || g.phase !== 'fight') return;
+    if (tgt.shield > 0) { const a = Math.min(tgt.shield, dmg); tgt.shield -= a; dmg -= a; if (dmg <= 0) return; }
+    if (tgt.practiceInvincible) dmg = Math.min(dmg, Math.max(0, tgt.hp - 1));
+    if (att.boss) dmg *= BOSS.dmgMul;
+    tgt.hp = Math.max(0, tgt.hp - dmg); att.stats.dmg += dmg; tgt.lastAttacker = att;
+    FX.dmgText(tgt.cx, tgt.textY(0), (Math.round(dmg * 10) / 10).toFixed(1), color || '#ffb38a', false);
+    if (tgt.hp <= 0) {
+      if (tgt.atk) tgt.cancelAttack(g);
+      tgt.setState('ko'); tgt.vx = sign(tgt.x - att.x) * 6 || 6; tgt.vy = -8; tgt.grounded = false;
+      SFX.play('ko'); FX.shake(12); g.onKO(tgt, att);
+    }
   },
   grab(att, tgt, g) {
     if (!tgt.alive || tgt.inv > 0 || tgt.team === att.team || tgt.state === 'grabbed' || tgt.state === 'knockdown' || tgt.state === 'getup') return false;

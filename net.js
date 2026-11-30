@@ -13,7 +13,7 @@ const NET_CONFIG = {
   url: 'https://eyzilosuvodwfiycvooy.supabase.co',
   key: 'sb_publishable_e3hiswtX_wfuaChB596FJg_q1kFijd4' // publishable key: designed to be public
 };
-const NET_VERSION = 3; // 3: nine characters (THE FOOTBALLER)
+const NET_VERSION = 4; // 4: fourteen characters + status effects (Update 06)
 const NET_TIMEOUT = 6000;           // ms without messages before a player counts as disconnected
 const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I / O (easily confused with 1 / 0)
 
@@ -71,7 +71,7 @@ function primitives(obj, skip) {
   return o;
 }
 const ENTITY_SKIP = { owner: 1, atkRef: 1, _r: 1, grads: 1, target: 1, tagged: 1, hits: 1, counts: 1, atk: 1, _nid: 1, px: 1, py: 1, rx: 1, ry: 1 };
-const ENTITY_KINDS = () => ({ Robot, OmeletteShot, PoopTornado, LandingMarker, MusicCircle, Piano, ExamPaper, FartGrenade, GasCloud, Volleyball, RollAura, DuckParade, Backpack, FootBall });
+const ENTITY_KINDS = () => ({ Robot, OmeletteShot, PoopTornado, LandingMarker, MusicCircle, Piano, ExamPaper, FartGrenade, GasCloud, Volleyball, RollAura, DuckParade, Backpack, FootBall, YHat, CottonBall, SpinAura, KhaoKhaMu, CheeseBomb, SmellCloud, ClapWave, TalkZone });
 
 const Net = {
   active: false, role: null, room: null, pid: Math.random().toString(36).slice(2, 10),
@@ -204,7 +204,8 @@ const Net = {
         f.cd.s1, f.cd.s2, f.cd.s3, f.cd.dodge, f.cd.punch, r1(f.rot), f.slow, f.inv, f.hitstop, f.flash,
         f.comboShow.n, r1(f.comboShow.dmg), f.comboShow.t, f.grounded ? 1 : 0, f.dodgeDir || 0,
         a ? [a.key, a.m === f.ch.airPunch ? -1 : a.step, a.t, primitives(a.data)] : 0,
-        r1(f.stats.dmg), f.stats.maxCombo, f.tag, f.ch.id, f.team, f.maxHp, f.sweat, f.summon ? 1 : 0];
+        r1(f.stats.dmg), f.stats.maxCombo, f.tag, f.ch.id, f.team, f.maxHp, f.sweat, f.summon ? 1 : 0,
+        [f.cotton, f.dizzy, f.burn, f.saluteT, f.big, r1(f.shield), f.hatOff, f.talkSlow]];
     });
     const E = [];
     const K = ENTITY_KINDS();
@@ -302,6 +303,7 @@ const Net = {
       }
       if (!f) return;
       if (d[31]) f.maxHp = d[31]; f.sweat = d[32] || 0;
+      if (d[34]) [f.cotton, f.dizzy, f.burn, f.saluteT, f.big, f.shield, f.hatOff, f.talkSlow] = d[34];
       f.netBase = { x: d[0], y: d[1], vx: d[2], vy: d[3], frame: FRAME };
       if (Math.abs(f.x - d[0]) > 250 || Math.abs(f.y - d[1]) > 250) { f.x = d[0]; f.y = d[1]; } // big jumps snap
       f.vx = d[2]; f.vy = d[3]; f.facing = d[4];

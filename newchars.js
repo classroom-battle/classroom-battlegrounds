@@ -520,13 +520,13 @@ defChar({
       pose: (f, t) => kf(t, [[0, {}], [10, { fa1: 200, fa2: 210, ba1: 195, ba2: 205, lean: -16, hy: 12 }], [14, { fa1: 95, fa2: 80, ba1: 90, ba2: 75, lean: 22, ffx: 26, bfx: -20 }], [24, { fa1: 95, fa2: 80, ba1: 90, ba2: 75, lean: 22, ffx: 26, bfx: -20 }], [32, {}]])
     },
     s3: {
-      name: 'Summon Claude', desc: 'Calls Claude, a friendly companion who follows The Duck. Claude doesn\'t start fights: the moment something damages Claude, Claude turns on that attacker and punches back immediately (basic punches only, same damage as The Duck\'s punch). Claude\'s HP is half of The Duck\'s current HP and opponents can knock Claude out. Only one Claude at a time; the cooldown starts after Claude is gone.',
+      name: 'Summon Claude', desc: 'Calls Claude, a friendly companion who follows The Duck. Claude doesn\'t start fights: the moment something damages Claude, Claude turns on that attacker and punches back immediately (basic punches only, same damage as The Duck\'s punch). Claude\'s HP is 40% of The Duck\'s current HP and opponents can knock Claude out. Only one Claude at a time; the cooldown starts after Claude is gone.',
       cd: 22, startup: 28, active: 0, recovery: 14, sfx: 'summon',
       ai: { min: 0, max: 2000, dy: 2000 },
       canUse(f) { return !(f.claude && f.claude.alive); },
       tick(f, g, t) {
         if (t !== 28 || (f.claude && f.claude.alive)) return;
-        const hp = Math.max(8, Math.round(f.hp * 0.5));
+        const hp = Math.max(8, Math.round(f.hp * 0.4));
         const x = clamp(f.x - f.facing * 70, WORLD.wallL + 30, WORLD.wallR - 30);
         const c = new Fighter('claude', f.team, new Controller(), { x, hp, summon: true, owner: f, bot: true, tag: 'CLAUDE' });
         c.facing = f.facing; c.inv = 20; c.brain = new ClaudeBrain(c, f);

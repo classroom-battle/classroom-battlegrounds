@@ -3,7 +3,9 @@ const SHORT = {
   minipi: ['Robots', 'Stomp', 'Arm Crush'], omelette: ['Omelette', 'Tornado', 'Butt Slam'],
   conductor: ['Circle', 'Stab', 'Piano'], tuff: ['Heavy', 'Neck Kick', 'Palm'], kung: ['Ground & Pound', 'Side Kick', 'Rapid'],
   gramps: ['Exams', 'Sweaty Hand', 'Fart Bomb'], smiley: ['Volley', 'Push', 'Roll'], duck: ['Ducks', 'Backpack', 'Claude'],
-  footballer: ['Auto Shot', 'Backheel', 'Fire Shot']
+  footballer: ['Auto Shot', 'Backheel', 'Fire Shot'],
+  yangzi: ['Thrust', 'Hat', 'Salute!'], mamypoko: ['Headbutt', 'Cotton', 'Transform'], love: ['Leg Kick', 'Spin Kick', 'Top'],
+  chef: ['Kha Mu', 'Cheese', 'Boiling'], yapper: ['Laugh', 'Clap', 'Talk']
 };
 const TB_KEYS = ['s1', 's2', 's3', 'dodge', 'punch'];
 const $ = s => document.querySelector(s);
@@ -74,6 +76,7 @@ const UI = {
     if (name === 'practice') { this.arenaNext = 'practice'; return this.openArena(); }
     if (name === 'arena') return this.openArena();
     if (name === 'online') return this.openOnline();
+    if (name === 'boss') { this.st.local2p = false; return this.openSelect('boss'); }
     if (name === 'main' && this.helpFromPause) { this.helpFromPause = false; return this.show('pause'); }
     this.show(name);
   },
@@ -117,6 +120,7 @@ const UI = {
     }
   },
   openOnline() {
+    this.refreshLocks();
     if (Net.active && Net.lobby) { this.show('lobby'); this.renderLobby(); return; }
     Net.onStatus(Net.status || '', '');
     this.show('online');
@@ -204,9 +208,9 @@ const UI = {
   // Two rows: the original five on top, the three new characters + RANDOM below (positions never mix)
   buildRoster() {
     const r = $('#roster'); r.innerHTML = '';
-    const rows = [['Original', CHAR_ORDER.slice(0, 5), ''], ['New', CHAR_ORDER.slice(5), ' new']];
+    const rows = [['Classmates', CHAR_ORDER.slice(0, 5), ''], ['New challengers', CHAR_ORDER.slice(5, 9), ' new'], ['Update 06', CHAR_ORDER.slice(9), ' new3']];
     for (const [label, ids, cls] of rows) {
-      const lb = document.createElement('div'); lb.className = 'rlabel'; lb.textContent = label === 'New' ? 'New challengers' : 'Classmates';
+      const lb = document.createElement('div'); lb.className = 'rlabel'; lb.textContent = label;
       const row = document.createElement('div'); row.className = 'rrow' + cls;
       for (const id of ids) {
         const ch = CHARS[id];
@@ -215,12 +219,13 @@ const UI = {
         b.querySelector('span').textContent = ch.name; b.querySelector('em').textContent = ch.role;
         b.setAttribute('aria-label', ch.name + ', ' + ch.role);
         this.drawPortrait(b.querySelector('canvas'), id, 160);
+        if (ch.locked) { const lk = document.createElement('div'); lk.className = 'lock'; lk.innerHTML = '<b>🔒</b><small>Defeat The Yapper Boss to unlock</small>'; b.appendChild(lk); }
         b.addEventListener('click', () => { SFX.play('ui'); this.cancelShuffle(); $('#randRes').textContent = ''; if (this.st.cur === id) this.pick(id); else this.focusChar(id); });
         row.appendChild(b);
       }
-      if (cls) {
+      if (cls === ' new') {
         const b = document.createElement('button'); b.className = 'pc rand'; b.id = 'randCard';
-        b.innerHTML = `<div class="q">?</div><span>RANDOM</span><em>Any of the ${CHAR_ORDER.length}</em>`;
+        b.innerHTML = `<div class="q">?</div><span>RANDOM</span><em></em>`;
         b.setAttribute('aria-label', 'Random character');
         b.addEventListener('click', () => this.randomPick());
         row.appendChild(b);
@@ -228,13 +233,20 @@ const UI = {
       r.appendChild(lb); r.appendChild(row);
     }
     this.prev = { f: null, t: 0, seq: [], i: 0 };
+    this.refreshLocks();
   },
-  // RANDOM: every playable character (all of CHAR_ORDER) has exactly the same 1/N chance. A short shuffle, then the result is shown
+  // lock overlay + Random's count follow the saved unlocks (called whenever the select screen opens)
+  refreshLocks() {
+    $$('.pc[data-id]').forEach(b => b.classList.toggle('locked', !Unlocks.has(b.dataset.id)));
+    const em = $('#randCard em'); if (em) em.textContent = 'Any of the ' + Unlocks.playable().length;
+    $$('#lobPick button[data-c]').forEach(b => { const l = !Unlocks.has(b.dataset.c); b.disabled = l; b.classList.toggle('locked', l); });
+  },
+  // RANDOM: every unlocked character has exactly the same 1/N chance (locked ones are never picked). A short shuffle, then the result is shown
   // and focused so the player can see who they got before confirming with Select.
   randomPick() {
     if (this.shuf) return;
     SFX.play('ui');
-    const result = CHAR_ORDER[Math.floor(Math.random() * CHAR_ORDER.length)];
+    const pool = Unlocks.playable(), result = pool[Math.floor(Math.random() * pool.length)];
     const cards = $$('.pc[data-id]'); let n = 0;
     $('#randRes').textContent = 'Rolling…'; $('#randCard').classList.add('sel');
     this.shuf = setInterval(() => {
@@ -254,7 +266,7 @@ const UI = {
     g.fillStyle = grd; g.beginPath(); g.arc(size / 2, size / 2, size * 0.47, 0, 7); g.fill();
     g.save(); g.beginPath(); g.arc(size / 2, size / 2, size * 0.47, 0, 7); g.clip();
     // shoulders in school shirt
-    g.fillStyle = UNIFORM.shirt; g.strokeStyle = INK; g.lineWidth = size * 0.02;
+    g.fillStyle = ch.shirt || UNIFORM.shirt; g.strokeStyle = INK; g.lineWidth = size * 0.02;
     g.beginPath(); g.ellipse(size / 2, size * 1.02, size * 0.36, size * 0.28, 0, 0, 7); g.fill(); g.stroke();
     g.strokeStyle = UNIFORM.tag; g.lineWidth = size * 0.015; g.beginPath(); g.moveTo(size * 0.56, size * 0.9); g.lineTo(size * 0.68, size * 0.89); g.stroke();
     g.translate(size / 2, size * 0.52); drawHead(g, id, size * 0.27, 'normal');
@@ -266,9 +278,11 @@ const UI = {
       '1v1': [{ t: 'Choose YOUR fighter', team: 0 }, { t: 'Choose your opponent', team: 1 }],
       '2v2': [{ t: 'Choose YOUR fighter', team: 0 }, { t: 'Choose your teammate', team: 0 }, { t: 'Choose opponent 1', team: 1 }, { t: 'Choose opponent 2', team: 1 }],
       practice: [{ t: 'Practice — choose YOUR fighter', team: 0 }, { t: 'Choose the practice target', team: 1 }],
+      boss: [{ t: 'Boss fight vs The Yapper — choose YOUR fighter', team: 0 }],
       browse: [{ t: 'Character Selection', team: 0 }]
     };
-    this.st.steps = S[mode];
+    this.st.steps = S[mode]; this.refreshLocks();
+    if (!Unlocks.has(this.st.main)) this.st.main = 'minipi';
     if (this.st.local2p && mode !== 'practice') { if (mode === '1v1') S[mode][1].t = 'Player 2 — choose your fighter'; else S[mode][2].t = 'Player 2 — choose your fighter'; }
     $('#practiceOpts').style.display = mode === 'practice' ? 'flex' : 'none';
     this.show('select');
@@ -307,16 +321,18 @@ const UI = {
     if (this.shuf) return; // wait for RANDOM to land
     this.cancelShuffle(); $('#randRes').textContent = '';
     SFX.play('select');
+    if (!Unlocks.has(id)) { SFX.play('ui'); $('#randRes').textContent = '🔒 ' + CHARS[id].name + ' is locked. Defeat The Yapper Boss to unlock.'; return; }
     if (this.st.mode === 'browse') { this.st.main = id; this.save(); this.show('main'); return; }
     this.st.picks.push(id);
     if (this.st.step === 0) { this.st.main = id; this.save(); }
     if (this.st.step < this.st.steps.length - 1) {
       this.st.step++;
-      const rest = CHAR_ORDER.filter(c => !this.st.picks.includes(c));
+      const rest = Unlocks.playable().filter(c => !this.st.picks.includes(c));
       this.st.cur = rest.length ? rest[randi(0, rest.length - 1)] : id;
       this.renderStep(); return;
     }
     const P = this.st.picks, m = this.st.mode;
+    if (m === 'boss') { G.start({ mode: 'boss', p1: P[0], arena: 'yapperstage', difficulty: 'hard', local2p: false }); return; }
     const cfg = m === '2v2' ? { mode: '2v2', p1: P[0], ally: P[1], opp: [P[2], P[3]] }
       : { mode: m, p1: P[0], p2: P[1] };
     cfg.difficulty = m === 'practice' ? this.st.pdiff : this.st.diff;
@@ -349,6 +365,7 @@ const UI = {
     if (id === 'gramps' && k === 's2') Object.assign(a.data, t < 26 ? { phase: 'rush' } : { phase: 'end', pt: t - 26 });
     if (id === 'smiley' && k === 's1') f.vy = t < 6 ? 0 : t < 22 ? -4 : 4;
     if (id === 'footballer' && k === 's2') Object.assign(a.data, t < 30 ? { phase: 'dash' } : { phase: 'heel', kt: 30 });
+    if (id === 'love' && k === 's2') a.data.spin = t >= 6 && t <= 26 ? (t - 6) * 18 : 0;
   },
   drawPreview() {
     const cv = $('#prevCanvas'); if (!cv || this.screen !== 'select' || !this.prev.f) return;
@@ -472,6 +489,14 @@ const UI = {
     $('#resTitle').textContent = g.config.local2p ? `${TEAM_NAMES[r.winTeam].toUpperCase()} WINS!` : won ? 'VICTORY!' : 'DEFEAT';
     $('#resTitle').style.color = g.config.local2p ? TEAM_COLORS[r.winTeam] : won ? '#ffd23f' : '#ff6b6b';
     $('#resSub').textContent = (r.how === 'TIME' ? 'Time ran out — most health left wins. ' : 'Knockout! ') + `${TEAM_NAMES[r.winTeam]} team takes the round.`;
+    const boss = g.config.mode === 'boss';
+    if (boss) {
+      $('#resTitle').textContent = r.bossWin ? 'BOSS DEFEATED!' : 'DEFEAT';
+      $('#resSub').textContent = r.bossWin ? (r.unlockNew ? '🔓 THE YAPPER UNLOCKED! He is now on the character select screen and in Random.' : '🔓 The Yapper is already unlocked — nice rematch!') : (r.how === 'TIME' ? 'He talked until the clock ran out. ' : 'He talked you into the ground. ') + 'Press Retry to fight him again.';
+      if (r.bossWin) SFX.play('unlock');
+    }
+    $('#resUnlock').style.display = boss && r.bossWin && r.unlockNew ? '' : 'none';
+    if (boss && r.bossWin && r.unlockNew) { const cv = $('#resUnlock canvas'); this.drawPortrait(cv, 'yapper', 120); }
     const L = $('#resList'); L.innerHTML = '';
     for (const f of g.fighters) {
       if (f.summon) continue;
@@ -485,7 +510,7 @@ const UI = {
     }
     const online = Net.active;
     $('#rechoose').style.display = online ? 'none' : '';
-    $('#rematch').textContent = online ? (Net.role === 'host' ? 'Back to lobby' : 'Waiting for host…') : 'Rematch';
+    $('#rematch').textContent = online ? (Net.role === 'host' ? 'Back to lobby' : 'Waiting for host…') : boss && !r.bossWin ? 'Retry' : 'Rematch';
     $('#rematch').disabled = online && Net.role !== 'host';
     $('#resMenu').textContent = online ? 'Leave room' : 'Main menu';
     this.show('result');
