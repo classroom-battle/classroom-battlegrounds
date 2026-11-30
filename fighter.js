@@ -2,7 +2,7 @@
 // ===== COMBAT: hit resolution, blocking, combos, damage/stun/knockback scaling =====
 let FID = 0;
 const BASE_POSE = { lean: 6, hy: 4, head: 0, fa1: 35, fa2: 140, ba1: 20, ba2: 150, ik: 1, ffx: 16, ffy: 0, bfx: -16, bfy: 0,
-  fl1: 10, fl2: 0, bl1: -10, bl2: 0, fist: 1, baton: 34, mechExt: 0, mechScale: 1, clawOpen: 0.3, sword: 0, pot: 0 };
+  fl1: 10, fl2: 0, bl1: -10, bl2: 0, fist: 1, baton: 34, mechExt: 0, mechScale: 1, clawOpen: 0.3, sword: 0, pot: 0, paddle: 0 };
 const POSE_KEYS = Object.keys(BASE_POSE);
 const pose = o => Object.assign({}, BASE_POSE, o);
 // keyframe interpolation: frames = [[t, {..}], ...]

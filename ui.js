@@ -4,7 +4,7 @@ const SHORT = {
   conductor: ['Circle', 'Stab', 'Piano'], tuff: ['Heavy', 'Neck Kick', 'Palm'], kung: ['Ground & Pound', 'Side Kick', 'Rapid'],
   gramps: ['Exams', 'Sweaty Hand', 'Fart Bomb'], smiley: ['Volley', 'Push', 'Roll'], duck: ['Ducks', 'Backpack', 'Claude'],
   footballer: ['Auto Shot', 'Backheel', 'Fire Shot'],
-  yangzi: ['Thrust', 'Hat', 'Salute!'], mamypoko: ['Headbutt', 'Cotton', 'Transform'], love: ['Leg Kick', 'Spin Kick', 'Top'],
+  yangzi: ['Thrust', 'Hat', 'Salute!'], mamypoko: ['Headbutt', 'Cotton', 'Transform'], love: ['Ping Pong', 'Spin Kick', 'Top'],
   chef: ['Kha Mu', 'Cheese', 'Boiling'], yapper: ['Laugh', 'Clap', 'Talk']
 };
 const TB_KEYS = ['s1', 's2', 's3', 'dodge', 'punch'];

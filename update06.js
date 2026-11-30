@@ -23,6 +23,15 @@ function drawLadle(ctx, x, y, ang) {
   ctx.strokeStyle = '#c7ccd4'; ctx.lineWidth = 3; ctx.stroke();
   ctx.fillStyle = '#c7ccd4'; ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x + dx * 34, y + dy * 34, 6, 0, 7); ctx.fill(); ctx.stroke();
 }
+function drawPaddle(ctx, x, y, a2) { // Love's ping pong paddle: wooden handle + red rubber face
+  const r = a2 * D2R, dx = Math.sin(r), dy = Math.cos(r);
+  ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx * 12, y + dy * 12); ctx.stroke();
+  ctx.strokeStyle = '#c98a4b'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.save(); ctx.translate(x + dx * 24, y + dy * 24); ctx.rotate(-r);
+  ctx.fillStyle = '#d8262e'; ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, 0, 11, 13, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(-2, -3, 6, 3.6, 5); ctx.stroke();
+  ctx.restore();
+}
 function drawPot(ctx, x, y, k) { // steaming pot for Boiling Water Splash
   ctx.save(); ctx.translate(x + 10, y + 2); ctx.globalAlpha *= Math.min(1, k);
   ctx.fillStyle = '#9aa3ad'; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
@@ -247,6 +256,37 @@ const _yapHead = HEADS.yapper; HEADS.yapper = (ctx, R, expr) => _yapHead(ctx, R,
 // ---------------- entities ----------------
 // Yangzi's thrown cap: flies out, turns round, flies back to his head. It can hit each target once on the
 // way out and once on the way back. It always comes home (caught, or returned instantly after a timeout).
+// ---- Love: Rapid Ping Pong Shots — every ball is its own projectile with its own hit check ----
+class PingBall extends Entity {
+  constructor(owner, x, y, vx, last) { super(owner); this.isProjectile = true; this.x = x; this.y = y; this.vx = vx; this.last = last ? 1 : 0; }
+  update(g) {
+    const px = this.x; this.t++; this.x += this.vx;
+    // swept box: covers this frame's travel so a fast ball can't skip through a thin target
+    const box = this.rect(Math.min(px, this.x) - 7, this.y - 8, Math.abs(this.x - px) + 14, 16);
+    if (Settings.hitboxes) g.debugBox(box);
+    for (const e of g.fighters) {
+      if (e.team === this.team || !e.alive || Math.abs(e.x - this.x) > 110 || !rectsOverlap(box, e.hurtbox())) continue;
+      const r = Combat.hit(this.owner, e, this.last
+        ? { cat: 'ranged', dmg: 2.3, kind: 'hit', kb: [5, 2.5], stun: 18, power: 3, hitstop: 3, color: '#ff8a3d', sfx: 'pong', dir: sign(this.vx) }
+        : { cat: 'ranged', dmg: 1.7, kind: 'hit', kb: [1.2, 0], stun: 13, power: 2, hitstop: 2, color: '#ff8a3d', sfx: 'pong', dir: sign(this.vx) }, this.x - this.vx, g, { hx: this.x, hy: this.y });
+      this.confirm(r);
+      if (r === 'block' && e.state === 'blockstun') e.hitstun = Math.max(e.hitstun, 13); // keep the guard up between balls so a held block stops the whole volley
+      if (r !== 'miss') { // one ball = one hit at most; a dodge lets it fly on through
+        this.dead = true; FX.sparks(this.x, this.y, '#ffb35c', 5, 5, -sign(this.vx)); FX.ring(this.x, this.y, '#fff3d6', 22, 8, 2);
+        return;
+      }
+    }
+    if (this.t >= 22 || this.x < WORLD.wallL || this.x > WORLD.wallR) { this.dead = true; FX.p({ x: this.x, y: this.y, vx: -this.vx * 0.15, vy: -2, g: 0.35, life: 18, size: 4, color: '#fff7ea', floor: true }); } // limited range: the ball drops away
+  }
+  draw(ctx) {
+    const d = sign(this.vx);
+    ctx.globalAlpha = 0.35; ctx.strokeStyle = '#ffd9a8'; ctx.lineWidth = 6; ctx.lineCap = 'round'; // subtle motion trail
+    ctx.beginPath(); ctx.moveTo(this.x - d * 30, this.y); ctx.lineTo(this.x - d * 6, this.y); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(this.x, this.y, 6, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ff9a3c'; ctx.beginPath(); ctx.arc(this.x - 1.5, this.y - 1.5, 1.8, 0, 7); ctx.fill();
+  }
+}
 class YHat extends Entity {
   constructor(owner) {
     super(owner); this.isProjectile = true; this.dir = owner.facing; this.x = owner.x + this.dir * 30; this.y = owner.y - owner.height + 6;
@@ -559,7 +599,7 @@ defChar({
           f.big = 600; f.shield = 25; FX.shake(8); FX.ring(f.x, f.y - 90, '#bfe6ff', 160, 20, 8); FX.label(f.x, f.textY(24), 'MAMYPOKO MODE!', '#7ec8ff', 26);
           for (let i = 0; i < 16; i++) FX.p({ x: f.x, y: f.y - 80, vx: rand(-7, 7), vy: rand(-7, 3), life: 30, size: rand(8, 14), color: 'rgba(255,255,255,', type: 'puff' });
         }
-        if (t >= 40) f.atk.done = true;
+        if (t >= 34) f.atk.done = true;
       },
       pose: (f, t) => t < 30 ? pose({ fa1: 160 + Math.sin(t * 0.7) * 20, fa2: 190, ba1: 150, ba2: 180, lean: Math.sin(t * 0.5) * 10, hy: 8 }) : pose({ fa1: 100, fa2: 170, ba1: 100, ba2: 170, lean: -6, hy: -4, fist: 1.4 })
     }
@@ -571,9 +611,9 @@ defChar({
 defChar({
   id: 'love', jumpSquat: 2, name: 'Love', role: 'Mobility / Close Combat / Combo', color: '#ff5fa2', skin: '#e2b48c',
   walk: 5.8, run: 9.8, jump: 16.0, jumps: 2, weight: 0.95, scale: 0.97, bw: 25, headR: 25,
-  blurb: 'Quiet, light on his feet and very hard to pin down. Low kicks start his combos, a midair spin kick finishes them, and he can turn into a human spinning top.',
+  blurb: 'Quiet, light on his feet and very hard to pin down. A burst of ping pong smashes starts his combos, a midair spin kick finishes them, and he can turn into a human spinning top.',
   stats: { power: 3, speed: 5, range: 2, control: 4, combo: 5 },
-  combos: ['Leg Kick → Punch → Punch → Air Spin Kick', 'Punch → Punch → Leg Kick → Air Spin Kick', 'Spinning Top → jump over a projectile → spin into them'],
+  combos: ['Ping Pong Shots → dash in → Punch → Air Spin Kick', 'Punch → Punch → Ping Pong Shots → Air Spin Kick', 'Spinning Top → jump over a projectile → spin into them'],
   punchCancels: ['s1', 's2'],
   punch: [
     mkPunch({ arm: 'f', startup: 3, active: 3, recovery: 8, dmg: 3, box: { x: 8, y: -118, w: 56, h: 32 }, color: '#ff5fa2' }),
@@ -583,12 +623,26 @@ defChar({
   airPunch: mkAirPunch({ color: '#ff5fa2', dmg: 4, ext: { fl1: 95, fl2: 85, fa1: 120, fa2: 140, lean: -10 } }),
   moves: {
     s1: {
-      name: 'Leg Kick', desc: 'A fast, low kick at the legs. Short range, very quick, a great combo starter (cancel into punches or the Air Spin Kick on hit). Blockable and dodgeable.',
-      cd: 2.5, startup: 5, active: 4, recovery: 11, sfx: 'swing', cancels: ['punch', 's2'],
-      ai: { min: 0, max: 100, dy: 50 },
-      begin(f) { f.vx = f.facing * 4; },
-      hits: [{ from: 5, to: 9, box: { x: 10, y: -62, w: 80, h: 56 }, dmg: 7, kb: [3, 0], stun: 20, power: 4, color: '#ff5fa2', sfx: 'punch_love' }],
-      pose: (f, t) => kf(t, [[0, {}], [4, { ik: 0, fl1: -20, fl2: -50, bl1: 4, bl2: 0, lean: -8, hy: 10 }], [6, { ik: 0, fl1: 78, fl2: 88, bl1: -6, bl2: 0, lean: -22, hy: 16, fa1: -30, ba1: 60 }], [11, { ik: 0, fl1: 78, fl2: 88, bl1: -6, bl2: 0, lean: -22, hy: 16, fa1: -30, ba1: 60 }], [20, {}]])
+      name: 'Rapid Ping Pong Shots', desc: 'Pulls out a ping pong paddle and smashes 5 balls forward in quick succession. Each ball is its own projectile and hits once: 1.7 damage each, the last one 2.3 and a small knockback (about 7.4 total with combo scaling). Limited range (the balls drop after ~4 body lengths) and they fly straight at chest height: Dodge through them or block from the front (blocking stops the whole volley).',
+      cd: 3, startup: 6, active: 0, recovery: 12, custom: true, sfx: 'pong', cancels: ['punch', 's2'], cancelFrom: 22,
+      ai: { min: 0, max: 200, dy: 50 },
+      SHOTS: [6, 10, 14, 18, 22],
+      begin(f) { f.vx *= 0.3; },
+      tick(f, g, t) {
+        f.vx *= 0.8;
+        const i = f.ch.moves.s1.SHOTS.indexOf(t);
+        if (i >= 0) {
+          const last = i === 4, y = f.y - 104 + (i % 2 ? 8 : -4);
+          g.entities.push(new PingBall(f, f.x + f.facing * 44, y, f.facing * 14, last));
+          SFX.play('pong'); FX.p({ x: f.x + f.facing * 46, y, vx: f.facing * 2, vy: -1, g: 0, life: 8, size: 5, color: '#ffffff' });
+        }
+        if (t >= 34) f.atk.done = true;
+      },
+      pose: (f, t) => {
+        if (t < 6) return kf(t, [[0, {}], [5, { fa1: -20, fa2: -60, ba1: 30, ba2: 120, lean: -6, ffx: 24, bfx: -20, paddle: 1 }]]);
+        const ph = ((t - 6) % 4) / 4, sw = Math.sin(ph * Math.PI); // a fast forehand flick every 4 frames
+        return pose({ fa1: lerp(-10, 95, sw), fa2: lerp(-40, 80, sw), ba1: 30, ba2: 120, lean: lerp(-4, 10, sw), ffx: 24, bfx: -20, paddle: t < 30 ? 1 : 0.2 });
+      }
     },
     s2: {
       name: 'Air Spin Kick', desc: 'Hops up and whips round in a full spinning kick. Hits all around him (but only within the kick\'s radius) once per target, with moderate knockback — a combo finisher.',

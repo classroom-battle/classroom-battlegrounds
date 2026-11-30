@@ -436,6 +436,7 @@ function drawBody(ctx, ch, P, o = {}) {
     if (front && ch.id === 'conductor') drawBaton(ctx, r.ex, r.ey, a2, P.baton || 34);
     if (front && ch.sword) drawSword(ctx, r.ex, r.ey, a2, P.sword || 0);
     if (front && P.pot > 0.3) drawPot(ctx, r.ex, r.ey, P.pot);
+    if (front && P.paddle > 0.3) drawPaddle(ctx, r.ex, r.ey, a2);
     if (!front && ch.ladle) drawLadle(ctx, r.ex, r.ey, a2);
     if (front && fs > 1.2) { ctx.fillStyle = 'rgba(255,80,40,.35)'; ctx.beginPath(); ctx.arc(r.ex, r.ey, 7.5 * fs + 6, 0, 7); ctx.fill(); }
     return r;

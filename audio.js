@@ -96,6 +96,7 @@ const SFX = (() => {
     punch_yangzi: () => { tone(820, 0.05, 'square', 0.06, 500); noise(0.06, 0.22, 2600); },
     punch_mamypoko: () => { tone(300, 0.08, 'sine', 0.3, 160); noise(0.06, 0.2, 1400); },
     punch_love: () => { tone(900, 0.04, 'triangle', 0.08, 600); noise(0.05, 0.2, 3000); },
+    pong: () => { tone(1900, 0.035, 'sine', 0.09, 1500); noise(0.02, 0.12, 6000, 'highpass'); }, // ping pong paddle / ball tock
     punch_chef: () => { tone(420, 0.06, 'triangle', 0.12, 260); noise(0.06, 0.22, 1800); },
     punch_yapper: () => { tone(260, 0.07, 'sawtooth', 0.06, 180); noise(0.07, 0.24, 1500); },
     sword: () => { noise(0.12, 0.25, 5000, 'highpass'); tone(1400, 0.12, 'sine', 0.06, 2200); },
