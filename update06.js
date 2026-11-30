@@ -58,7 +58,7 @@ function drawGuardTunic(ctx, bw, L) {
 const COTTON_W = '#fbfbf7', COTTON_SH = '#e3e6eb';
 let _cottonCh = null;
 function cottonBody(ch) {
-  if (!_cottonCh || _cottonCh.base !== ch) _cottonCh = Object.assign({}, ch, { base: ch, fluff: true, fluffW: 5, shirt: COTTON_W, shirtShade: COTTON_SH, shorts: COTTON_W, legSkin: COTTON_W, armSkin: COTTON_W, glove: COTTON_W, sockC: COTTON_W, shoe: COTTON_W, diaper: false });
+  if (!_cottonCh || _cottonCh.base !== ch) _cottonCh = Object.assign({}, ch, { base: ch, skin: COTTON_W, fluff: true, fluffW: 5, shirt: COTTON_W, shirtShade: COTTON_SH, shorts: COTTON_W, legSkin: COTTON_W, armSkin: COTTON_W, glove: COTTON_W, sockC: COTTON_W, shoe: COTTON_W, diaper: false });
   return _cottonCh;
 }
 function drawFluffTorso(ctx, bw, L, belly) {
@@ -152,6 +152,23 @@ Object.assign(HEADS, {
   },
   // 11. MamyPoko — round cheerful face, short neat side-parted hair, crinkled smiling eyes, big toothy smile
   mamypoko(ctx, R, expr) {
+    if (HEAD_OPT.big) { // transformed: the whole head is fluffy white cotton too (same face features, no hair)
+      ctx.fillStyle = COTTON_W; ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (let i = 0; i < 9; i++) { const an = -Math.PI * 0.95 + i / 8 * Math.PI * 0.9, x = Math.cos(an) * R * 0.92, y = Math.sin(an) * R * 0.92 - R * 0.06; ctx.moveTo(x + R * 0.22, y); ctx.arc(x, y, R * 0.22, 0, 7); }
+      ctx.stroke(); const puffs = new Path2D(); for (let i = 0; i < 9; i++) { const an = -Math.PI * 0.95 + i / 8 * Math.PI * 0.9, x = Math.cos(an) * R * 0.92, y = Math.sin(an) * R * 0.92 - R * 0.06; puffs.moveTo(x + R * 0.22 - 1.2, y); puffs.arc(x, y, R * 0.22 - 1.2, 0, 7); }
+      faceBase(ctx, R, COTTON_W, 0.96, 1.02);
+      ctx.fillStyle = COTTON_W; ctx.fill(puffs); // cotton crown over the top of the face outline
+      ear(ctx, R, COTTON_W, 1.12, -0.38);
+      ctx.fillStyle = COTTON_SH; ctx.beginPath(); ctx.ellipse(-R * 0.62, R * 0.1, R * 0.2, R * 0.55, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#a3abb5'; ctx.lineWidth = 1.3; ctx.beginPath();
+      for (const [x, y] of [[-0.4, -0.7], [0.1, -0.85], [0.5, -0.62], [-0.2, -0.48]]) { ctx.moveTo(R * x, R * y); ctx.quadraticCurveTo(R * x + 4, R * y - 4, R * x + 8, R * y); }
+      ctx.stroke();
+      brows(ctx, R, 2.4, expr === 'angry', -0.24, 0.42, 0.18);
+      eyes(ctx, R, 'smile', expr, -0.02, 0.42, 0.18);
+      nose(ctx, R, 0.88, 0.18);
+      mouth(ctx, R, 'grin', expr, 0.44, 0.5);
+      return;
+    }
     const skin = '#e7b48e', hair = '#16110e';
     faceBase(ctx, R, skin, 0.96, 1.02);
     ear(ctx, R, skin, 1.12, -0.38);
