@@ -541,7 +541,7 @@ class Fighter {
       }
       ctx.globalAlpha = 1;
     }
-    if (this.cotton > 0 || this.dizzy > 0 || this.burn > 0 || this.shield > 0) drawStatus(ctx, this);
+    if (this.cotton > 0 || this.dizzy > 0 || this.burn > 0 || this.shield > 0 || this.frozeT > 0 || this.auraT > 0) drawStatus(ctx, this);
     // slow debuff notes, stun stars
     if (this.slow > 0 && !this.sweat) { ctx.fillStyle = '#b388ff'; ctx.font = '700 18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('♪', this.x + Math.sin(FRAME * 0.1) * 26, this.y - this.height - 14 + Math.cos(FRAME * 0.1) * 6); }
     if (this.state === 'stunned' && !this.saluteT) {
@@ -631,7 +631,7 @@ const Combat = {
     const dScale = Math.max(0.3, 1 - 0.09 * (n - 1));
     const sScale = Math.max(0.45, 1 - 0.07 * (n - 1));
     const kScale = 1 + 0.035 * (n - 1);
-    const mul = (att.slow > 0 ? 0.8 : 1) * (att.big > 0 ? 1.3 : 1) * (att.boss ? BOSS.dmgMul : 1); // musical circle debuff reduces outgoing damage; MamyPoko's big form hits 30% harder; boss tuning
+    const mul = (att.slow > 0 ? 0.8 : 1) * (att.big > 0 ? 1.3 : 1) * (att.boss ? (att.bossMul || BOSS.dmgMul) : 1); // musical circle debuff reduces outgoing damage; MamyPoko's big form hits 30% harder; boss tuning
     const dmg = Math.max(0.5, h.dmg * dScale * mul);
     this.damage(att, tgt, dmg, h);
     tgt.combo.dmg += dmg;
@@ -721,7 +721,7 @@ const Combat = {
     if (!tgt.alive || g.phase !== 'fight') return;
     if (tgt.shield > 0) { const a = Math.min(tgt.shield, dmg); tgt.shield -= a; dmg -= a; if (dmg <= 0) return; }
     if (tgt.practiceInvincible) dmg = Math.min(dmg, Math.max(0, tgt.hp - 1));
-    if (att.boss) dmg *= BOSS.dmgMul;
+    if (att.boss) dmg *= (att.bossMul || BOSS.dmgMul);
     tgt.hp = Math.max(0, tgt.hp - dmg); att.stats.dmg += dmg; tgt.lastAttacker = att;
     FX.dmgText(tgt.cx, tgt.textY(0), (Math.round(dmg * 10) / 10).toFixed(1), color || '#ffb38a', false);
     if (tgt.hp <= 0) {

@@ -428,7 +428,7 @@ function drawBody(ctx, ch, P, o = {}) {
     const r = ch.jacket ? limb(ctx, ox, oy, a1, a2, SKEL.ua, SKEL.fa - 3, 12, null, ch.jacket, 0.6)
       : ch.longSleeve ? limb(ctx, ox, oy, a1, a2, SKEL.ua, SKEL.fa, 12, null, ch.shirt, 0.6)
       : limb(ctx, ox, oy, a1, a2, SKEL.ua, SKEL.fa, 11 + (ch.fluffW || 0), ch.shirt || UNIFORM.shirt, ch.armSkin || skin, 0.6);
-    if (ch.longSleeve) { ctx.strokeStyle = '#e8c35a'; ctx.lineWidth = 3; const cx = r.kx + (r.ex - r.kx) * 0.78, cy = r.ky + (r.ey - r.ky) * 0.78; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, 7); ctx.stroke(); } // gold cuff
+    if (ch.longSleeve && !ch.plainCuff) { ctx.strokeStyle = '#e8c35a'; ctx.lineWidth = 3; const cx = r.kx + (r.ex - r.kx) * 0.78, cy = r.ky + (r.ey - r.ky) * 0.78; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, 7); ctx.stroke(); } // gold cuff
     // fist
     ctx.fillStyle = ch.glove || skin; ctx.strokeStyle = INK; ctx.lineWidth = 2;
     const fs = (P.fist && front) ? P.fist : 1;
@@ -438,6 +438,7 @@ function drawBody(ctx, ch, P, o = {}) {
     if (front && P.pot > 0.3) drawPot(ctx, r.ex, r.ey, P.pot);
     if (front && P.paddle > 0.3) drawPaddle(ctx, r.ex, r.ey, a2);
     if (!front && ch.ladle) drawLadle(ctx, r.ex, r.ey, a2);
+    if (ch.handProp) ch.handProp(ctx, r.ex, r.ey, a2, P, front); // UPDATE 09: teachers' props (laptop, book, globe, box, spear)
     if (front && fs > 1.2) { ctx.fillStyle = 'rgba(255,80,40,.35)'; ctx.beginPath(); ctx.arc(r.ex, r.ey, 7.5 * fs + 6, 0, 7); ctx.fill(); }
     return r;
   };
@@ -458,6 +459,7 @@ function drawBody(ctx, ch, P, o = {}) {
   if (ch.guard) drawGuardTunic(ctx, bw, L);
   else if (ch.mascot) drawMascotSuit(ctx, bw, L, o.big);
   else if (ch.fluff) drawFluffTorso(ctx, bw, L, belly);
+  else if (ch.outfit) ch.outfit(ctx, bw, L, belly, o); // UPDATE 09: teachers' own clothes
   else {
   // collar
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-6, -L - 6); ctx.lineTo(4, -L + 6); ctx.lineTo(12, -L - 5); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -496,6 +498,7 @@ function drawBody(ctx, ch, P, o = {}) {
   ctx.beginPath(); ctx.moveTo(-bw * 0.46, hipY + 2); ctx.lineTo(bw * 0.48, hipY + 2); ctx.lineTo(bw * 0.42, hipY + 16); ctx.lineTo(-bw * 0.42, hipY + 16); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
   drawLeg(4, fl);
+  if (ch.skirt) drawSkirt(ctx, ch, bw, hipY, fl, bl); // UPDATE 09: long Thai sarong (pha sin) over both legs
   // head
   const R = ch.headR;
   const hx = shx + Math.sin(lean) * (SKEL.neck + R * 0.9), hy = shy - Math.cos(lean) * (SKEL.neck + R * 0.9);

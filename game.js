@@ -55,8 +55,11 @@ const G = {
     } else if (cfg.mode === 'boss') {
       // UPDATE 06: boss stage — the player against The Yapper (boss HP, boss AI, three phases)
       const p = mk(cfg.p1, 0, Input.p1, SP['1v1'][0], { tag: 'P1' }); p.human = true;
-      const b = mk('yapper', 1, new Controller(), SP['1v1'][1], { tag: 'BOSS', bot: true, hp: BOSS.hp, boss: true });
-      this.bots.push(new BossBot(b)); this.bossPhase = 1; this.bossPhaseT = 0;
+      // UPDATE 09: any of the six bosses — boss-only HP / damage multiplier / AI, never the PvP stats
+      const B = bossDef(cfg.boss || 'yapper');
+      const b = mk(B.id, 1, new Controller(), SP['1v1'][1], { tag: 'BOSS', bot: true, hp: B.hp, boss: true });
+      b.bossMul = B.dmgMul;
+      this.bots.push(B.legacy ? new BossBot(b) : new TeacherBossBot(b, B)); this.bossPhase = 1; this.bossPhaseT = 0;
     } else if (cfg.mode === '2v2') {
       const p = mk(cfg.p1, 0, Input.p1, SP['2v2'][0], { tag: 'P1' }); p.human = true;
       const ally = mk(cfg.ally, 0, new Controller(), SP['2v2'][1], { tag: 'CPU', bot: true }); botCtrl(ally, lvl);
@@ -70,7 +73,7 @@ const G = {
       if (cfg.local2p) e.human = true; else botCtrl(e, lvl);
       if (isPractice) { p.practiceRefill = true; p.practiceInvincible = true; e.practiceInvincible = true; }
     }
-    this.timer = cfg.mode === 'practice' ? Infinity : (cfg.mode === 'boss' ? BOSS.time : cfg.mode === '2v2' ? 120 : 99) * 60;
+    this.timer = cfg.mode === 'practice' ? Infinity : (cfg.mode === 'boss' ? bossDef(cfg.boss || 'yapper').time : cfg.mode === '2v2' ? 120 : 99) * 60;
     this.phase = 'intro'; this.phaseT = 0; this.slowmo = 1; this.paused = false; this.result = null;
     this.cam.x = 900; this.cam.y = 500;
     UI.onMatchStart(this);
@@ -82,7 +85,7 @@ const G = {
   },
 
   onKO(tgt, att) {
-    if (tgt.summon) { tgt.koT = FRAME; FX.label(tgt.x, tgt.textY(18), 'CLAUDE DOWN', '#ffd0b8', 18); return; }
+    if (tgt.summon) { tgt.koT = FRAME; FX.label(tgt.x, tgt.textY(18), (tgt.ch.id === 'claude' ? 'CLAUDE' : tgt.name.toUpperCase()) + ' DOWN', '#ffd0b8', 18); return; }
     for (const t of [0, 1]) {
       if (this.phase !== 'fight') continue;
       const alive = this.fighters.some(f => f.team === t && f.alive && !f.summon);
@@ -99,7 +102,8 @@ const G = {
     this.phase = 'ko'; this.phaseT = 0; this.slowmo = 0.35; this.slowT = 50;
     this.result = { winTeam, how };
     // UPDATE 06: only a real KO win in the boss stage unlocks The Yapper (entering, losing or time-out never do)
-    if (this.config.mode === 'boss' && !Net.active && how === 'KO' && winTeam === 0) { this.result.unlockNew = !Unlocks.set.yapper; Unlocks.unlock('yapper'); this.result.bossWin = true; }
+    // UPDATE 09: the same rule for every boss — beating Boss N unlocks that character and Boss N+1
+    if (this.config.mode === 'boss' && !Net.active && how === 'KO' && winTeam === 0) { const id = this.config.boss || 'yapper'; this.result.unlockNew = !Unlocks.set[id]; Unlocks.unlock(id); this.result.bossWin = true; this.result.bossId = id; }
     FX.flash = 8;
   },
 
@@ -250,6 +254,7 @@ const G = {
     finally { for (const f of fs) { f.x = f.rx; f.y = f.ry; } for (const e of ents) { e.x = e.rx; e.y = e.ry; } } // always restore true positions
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     if (FX.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${FX.flash / 12})`; ctx.fillRect(0, 0, W, H); }
+    drawAuraGlare(this, ctx, W, H); // UPDATE 09: Golden Aura glare — battle view only, under the HUD
     this.drawHUD(ctx);
   },
   renderWorld(ctx, W, H, ents, fs) {

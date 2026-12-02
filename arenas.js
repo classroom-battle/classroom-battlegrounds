@@ -564,6 +564,7 @@ const Arena = {
     }
     if (d.flag) this.drawFlag(ctx, d.flag, t);
     if (d.crowd) Crowd.draw(ctx, v, t);
+    if (d.dyn) d.dyn(ctx, v, t); // UPDATE 09: boss-stage spectators
   },
   // Thai national flag (red-white-blue-white-red, blue band double width), waving in vertical strips
   drawFlag(ctx, f, t) {

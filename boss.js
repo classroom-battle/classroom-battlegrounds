@@ -134,7 +134,7 @@ function drawBossBar(g, ctx, VW, top) {
   ctx.fillStyle = 'rgba(20,14,40,.85)'; g.pill(ctx, x - 6, y - 24, w + 12, h + 32, 12); ctx.fill();
   ctx.strokeStyle = '#a26bff'; ctx.lineWidth = 2; ctx.stroke();
   ctx.font = '900 15px "Baloo 2", system-ui'; ctx.fillStyle = '#d9c2ff';
-  g.textAt(ctx, 'BOSS · THE YAPPER', x + 4, y - 12, 'left');
+  g.textAt(ctx, 'BOSS · ' + b.name.toUpperCase(), x + 4, y - 12, 'left');
   ctx.fillStyle = '#fff'; g.textAt(ctx, `PHASE ${g.bossPhase || 1}  ·  ${Math.ceil(b.hp)} / ${b.maxHp}`, x + w - 4, y - 12, 'right');
   const p = clamp(b.hp / b.maxHp, 0, 1), dp = clamp(b.dispHp / b.maxHp, 0, 1);
   ctx.fillStyle = '#3a2a4a'; ctx.fillRect(x, y, w, h);

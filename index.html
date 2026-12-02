@@ -82,6 +82,25 @@ h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance}
 .btn.boss{background:linear-gradient(#a26bff,#6f3fd0);color:#fff;box-shadow:0 5px 0 #3d1f80}
 #resUnlock{display:flex;align-items:center;gap:12px;justify-content:center;margin:6px auto 10px;padding:8px 16px;border-radius:16px;background:linear-gradient(90deg,#4a2a8a,#a26bff);font-weight:900;font-size:clamp(16px,3vmin,24px)}
 #resUnlock canvas{width:64px;height:64px}
+#resUnlock.pop{animation:unlockPop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes unlockPop{0%{transform:scale(.4) rotate(-6deg);opacity:0}60%{transform:scale(1.08) rotate(2deg);opacity:1}100%{transform:none}}
+#scr-bosses .panel{max-height:none}
+.bsub{margin:4px 0 12px;opacity:.85;text-align:center}
+.bosses{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.bcard{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:16px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.14);text-align:left}
+.bcard.done{border-color:rgba(255,210,63,.6)}
+.bpic{position:relative;flex:none}
+.bpic canvas{width:88px;height:88px;border-radius:14px;background:rgba(0,0,0,.28);display:block}
+.bcard.locked .bpic canvas{filter:grayscale(1) brightness(.35)}
+.blk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px}
+.binfo{min-width:0;flex:1}
+.bcard .bn{font-weight:900;font-size:12px;letter-spacing:.08em;opacity:.7}
+.bcard h3{font-size:20px}
+.bcard .stars{color:#ffd23f;letter-spacing:2px;font-size:14px;margin-top:2px}
+.bcard p{margin:4px 0 6px;font-size:13px;line-height:1.35;opacity:.9}
+.bcard .st{font-size:12px;font-weight:800;margin-bottom:8px;opacity:.9}
+.bcard .btn{padding:8px 16px;font-size:15px}
+.bcard .btn:disabled{opacity:.6;cursor:default}
 .preview{position:relative;background:linear-gradient(#3d2f6e,#2a1d4e);border-radius:16px;height:clamp(150px,30vmin,260px);margin-top:10px;overflow:hidden}
 .preview canvas{position:absolute;inset:0;width:100%;height:100%}
 .preview .mv{position:absolute;left:10px;bottom:8px;font-weight:800;font-size:14px;background:rgba(0,0,0,.35);padding:2px 10px;border-radius:10px}
@@ -203,13 +222,23 @@ kbd{background:#120a24;border-radius:6px;padding:1px 7px;font:700 13px "Baloo 2"
       <button class="btn gold" data-go="arena-play">Play <small>1v1 · 2v2 · 3 arenas</small></button>
       <button class="btn" data-go="roster">Character Selection</button>
       <button class="btn" data-go="practice">Practice <small>vs bots or a training dummy</small></button>
-      <button class="btn boss" data-go="boss">Boss: The Yapper <small>beat him to unlock him</small></button>
+      <button class="btn boss" data-go="bosses">BOSS BATTLE <small>6 bosses · beat them to unlock them</small></button>
       <div class="row" style="flex-wrap:nowrap">
         <button class="btn" style="flex:1" data-go="settings">Settings</button>
         <button class="btn" style="flex:1" data-go="howto">How to Play</button>
       </div>
       <button class="btn blue" data-go="online">Online <small>play with friends on other devices</small></button>
     </div>
+  </div>
+</section>
+
+<!-- BOSS BATTLE (UPDATE 09) -->
+<section class="screen" id="scr-bosses">
+  <div class="panel card">
+    <h2 class="title">Boss Battle</h2>
+    <p class="bsub">Beat each boss to open the next one. Every boss you beat also becomes a playable character (with normal, balanced stats).</p>
+    <div class="bosses" id="bossList"></div>
+    <div class="row" style="margin-top:14px"><button class="btn ghost" data-go="main">Back</button></div>
   </div>
 </section>
 
@@ -373,22 +402,24 @@ kbd{background:#120a24;border-radius:6px;padding:1px 7px;font:700 13px "Baloo 2"
 <div id="rotate">Turn your phone sideways to fight ↻</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="core.js?v=20261130h"></script>
-<script src="perf.js?v=20261130h"></script>
-<script src="audio.js?v=20261130h"></script>
-<script src="input.js?v=20261130h"></script>
-<script src="fx.js?v=20261130h"></script>
-<script src="render.js?v=20261130h"></script>
-<script src="arenas.js?v=20261130h"></script>
-<script src="fighter.js?v=20261130h"></script>
-<script src="characters.js?v=20261130h"></script>
-<script src="bot.js?v=20261130h"></script>
-<script src="newchars.js?v=20261130h"></script>
-<script src="footballer.js?v=20261130h"></script>
-<script src="update06.js?v=20261130h"></script>
-<script src="boss.js?v=20261130h"></script>
-<script src="net.js?v=20261130h"></script>
-<script src="game.js?v=20261130h"></script>
-<script src="ui.js?v=20261130h"></script>
+<script src="core.js?v=20261203a"></script>
+<script src="perf.js?v=20261203a"></script>
+<script src="audio.js?v=20261203a"></script>
+<script src="input.js?v=20261203a"></script>
+<script src="fx.js?v=20261203a"></script>
+<script src="render.js?v=20261203a"></script>
+<script src="arenas.js?v=20261203a"></script>
+<script src="fighter.js?v=20261203a"></script>
+<script src="characters.js?v=20261203a"></script>
+<script src="bot.js?v=20261203a"></script>
+<script src="newchars.js?v=20261203a"></script>
+<script src="footballer.js?v=20261203a"></script>
+<script src="update06.js?v=20261203a"></script>
+<script src="boss.js?v=20261203a"></script>
+<script src="teachers_art.js?v=20261203a"></script>
+<script src="bosses.js?v=20261203a"></script>
+<script src="net.js?v=20261203a"></script>
+<script src="game.js?v=20261203a"></script>
+<script src="ui.js?v=20261203a"></script>
 </body>
 </html>

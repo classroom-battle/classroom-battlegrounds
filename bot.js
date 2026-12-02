@@ -119,6 +119,7 @@ class Bot {
     for (const en of g.entities) {
       if (en.team === f.team || en.dead) continue;
       if (en instanceof LandingMarker && Math.abs(en.x - f.x) < 200) return { id: en, blockable: false, dodgeDir: sign(f.x - en.x) || 1 };
+      if (en.danger && Math.abs(en.x - f.x) < (en.dangerR || 200)) return { id: en, blockable: true, dodgeDir: sign(f.x - en.x) || 1 }; // UPDATE 09: marked drop zones
       if (en.vx !== undefined && Math.abs(en.x - f.x) < 200 && sign(f.x - en.x) === sign(en.vx || 0)) return { id: en, blockable: !UNBLOCKABLE_ENTITY(en), dodgeDir: sign(en.vx) };
     }
     return null;

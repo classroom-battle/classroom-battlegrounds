@@ -117,5 +117,5 @@ const SFX = (() => {
     unlock: () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.25, 'triangle', 0.1, null, i * 0.1)); }
   };
   function play(name) { try { if (lib[name]) lib[name](); } catch (e) {} }
-  return { init, play };
+  return { init, play, lib, tone, noise };
 })();

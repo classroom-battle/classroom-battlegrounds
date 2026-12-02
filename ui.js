@@ -5,7 +5,9 @@ const SHORT = {
   gramps: ['Exams', 'Sweaty Hand', 'Fart Bomb'], smiley: ['Volley', 'Push', 'Roll'], duck: ['Ducks', 'Backpack', 'Claude'],
   footballer: ['Auto Shot', 'Backheel', 'Fire Shot'],
   yangzi: ['Thrust', 'Hat', 'Salute!'], mamypoko: ['Headbutt', 'Cotton', 'Transform'], love: ['Ping Pong', 'Spin Kick', 'Top'],
-  chef: ['Kha Mu', 'Cheese', 'Boiling'], yapper: ['Laugh', 'Clap', 'Talk']
+  chef: ['Kha Mu', 'Cheese', 'Boiling'], yapper: ['Laugh', 'Clap', 'Talk'],
+  comvech: ['Hello World', 'Cats', 'Platform'], barley: ['Book', 'Stare', 'Globe'], villailak: ['-1 ค่ะ', 'Sticker', '45° Kick'],
+  pinkie: ['Lost&Found', 'Spin Slam', 'Minus'], buddha: ['Lotus', 'Aura', 'Bell']
 };
 const TB_KEYS = ['s1', 's2', 's3', 'dodge', 'punch'];
 const $ = s => document.querySelector(s);
@@ -76,7 +78,8 @@ const UI = {
     if (name === 'practice') { this.arenaNext = 'practice'; return this.openArena(); }
     if (name === 'arena') return this.openArena();
     if (name === 'online') return this.openOnline();
-    if (name === 'boss') { this.st.local2p = false; return this.openSelect('boss'); }
+    if (name === 'boss') { this.st.local2p = false; this.st.boss = this.st.boss || 'yapper'; return this.openSelect('boss'); }
+    if (name === 'bosses') return this.openBosses();
     if (name === 'main' && this.helpFromPause) { this.helpFromPause = false; return this.show('pause'); }
     this.show(name);
   },
@@ -218,7 +221,7 @@ const UI = {
       b.querySelector('span').textContent = ch.name; b.querySelector('em').textContent = ch.role;
       b.setAttribute('aria-label', ch.name + ', ' + ch.role);
       this.drawPortrait(b.querySelector('canvas'), id, 160);
-      if (ch.locked) { const lk = document.createElement('div'); lk.className = 'lock'; lk.innerHTML = '<b>🔒</b><small>Defeat The Yapper Boss to unlock</small>'; b.appendChild(lk); }
+      if (ch.locked) { const lk = document.createElement('div'); lk.className = 'lock'; lk.innerHTML = '<b>🔒</b><small></small>'; lk.querySelector('small').textContent = ch.unlockText || 'Defeat The Yapper Boss to unlock'; b.appendChild(lk); }
       b.addEventListener('click', () => { SFX.play('ui'); this.cancelShuffle(); $('#randRes').textContent = ''; if (this.st.cur === id) this.pick(id); else this.focusChar(id); });
       grid.appendChild(b);
     }
@@ -270,13 +273,34 @@ const UI = {
     g.translate(size / 2, size * 0.52); drawHead(g, id, size * 0.27, 'normal');
     g.restore();
   },
+  // UPDATE 09: Boss Battle — the six bosses in order, with lock state, difficulty and a Fight button
+  openBosses() {
+    const L = $('#bossList'); L.innerHTML = '';
+    BOSSES.forEach((B, i) => {
+      const open = BossProgress.unlocked(i), done = BossProgress.defeated(B.id), ch = CHARS[B.id];
+      const c = document.createElement('div'); c.className = 'bcard' + (open ? '' : ' locked') + (done ? ' done' : '');
+      c.innerHTML = `<div class="bpic"><canvas width="120" height="120"></canvas>${open ? '' : '<b class="blk">🔒</b>'}</div><div class="binfo"><div class="bn"></div><h3></h3><div class="stars"></div><p></p><div class="st"></div></div>`;
+      this.drawPortrait(c.querySelector('canvas'), B.id, 120);
+      c.querySelector('.bn').textContent = 'BOSS ' + B.n;
+      c.querySelector('h3').textContent = ch.name;
+      c.querySelector('.stars').textContent = '★'.repeat(B.stars) + '☆'.repeat(6 - B.stars);
+      c.querySelector('.stars').setAttribute('aria-label', 'Difficulty ' + B.stars + ' of 6');
+      c.querySelector('p').textContent = B.desc;
+      c.querySelector('.st').textContent = done ? '✓ Defeated — playable' : open ? 'Unlocked — not defeated yet' : `Locked — defeat Boss ${B.n - 1} first`;
+      const btn = document.createElement('button'); btn.className = 'btn ' + (open ? 'boss' : 'ghost'); btn.textContent = open ? 'Fight Boss' : '🔒 Locked'; btn.disabled = !open;
+      btn.addEventListener('click', () => { SFX.play('select'); this.st.boss = B.id; this.st.local2p = false; this.openSelect('boss'); });
+      c.querySelector('.binfo').appendChild(btn);
+      L.appendChild(c);
+    });
+    this.show('bosses');
+  },
   openSelect(mode) {
     this.st.mode = mode; this.st.step = 0; this.st.picks = [];
     const S = {
       '1v1': [{ t: 'Choose YOUR fighter', team: 0 }, { t: 'Choose your opponent', team: 1 }],
       '2v2': [{ t: 'Choose YOUR fighter', team: 0 }, { t: 'Choose your teammate', team: 0 }, { t: 'Choose opponent 1', team: 1 }, { t: 'Choose opponent 2', team: 1 }],
       practice: [{ t: 'Practice — choose YOUR fighter', team: 0 }, { t: 'Choose the practice target', team: 1 }],
-      boss: [{ t: 'Boss fight vs The Yapper — choose YOUR fighter', team: 0 }],
+      boss: [{ t: `Boss ${bossDef(this.st.boss).n}: ${CHARS[bossDef(this.st.boss).id].name} — choose YOUR fighter`, team: 0 }],
       browse: [{ t: 'Character Selection', team: 0 }]
     };
     this.st.steps = S[mode]; this.refreshLocks();
@@ -319,7 +343,7 @@ const UI = {
     if (this.shuf) return; // wait for RANDOM to land
     this.cancelShuffle(); $('#randRes').textContent = '';
     SFX.play('select');
-    if (!Unlocks.has(id)) { SFX.play('ui'); $('#randRes').textContent = '🔒 ' + CHARS[id].name + ' is locked. Defeat The Yapper Boss to unlock.'; return; }
+    if (!Unlocks.has(id)) { SFX.play('ui'); $('#randRes').textContent = '🔒 ' + CHARS[id].name + ' is locked. ' + (CHARS[id].unlockText || 'Defeat The Yapper Boss to unlock') + '.'; return; }
     if (this.st.mode === 'browse') { this.st.main = id; this.save(); this.show('main'); return; }
     this.st.picks.push(id);
     if (this.st.step === 0) { this.st.main = id; this.save(); }
@@ -330,7 +354,7 @@ const UI = {
       this.renderStep(); return;
     }
     const P = this.st.picks, m = this.st.mode;
-    if (m === 'boss') { G.start({ mode: 'boss', p1: P[0], arena: 'yapperstage', difficulty: 'hard', local2p: false }); return; }
+    if (m === 'boss') { const B = bossDef(this.st.boss); G.start({ mode: 'boss', boss: B.id, p1: P[0], arena: B.arena, difficulty: 'hard', local2p: false }); return; }
     const cfg = m === '2v2' ? { mode: '2v2', p1: P[0], ally: P[1], opp: [P[2], P[3]] }
       : { mode: m, p1: P[0], p2: P[1] };
     cfg.difficulty = m === 'practice' ? this.st.pdiff : this.st.diff;
@@ -489,12 +513,15 @@ const UI = {
     $('#resSub').textContent = (r.how === 'TIME' ? 'Time ran out — most health left wins. ' : 'Knockout! ') + `${TEAM_NAMES[r.winTeam]} team takes the round.`;
     const boss = g.config.mode === 'boss';
     if (boss) {
-      $('#resTitle').textContent = r.bossWin ? 'BOSS DEFEATED!' : 'DEFEAT';
-      $('#resSub').textContent = r.bossWin ? (r.unlockNew ? '🔓 THE YAPPER UNLOCKED! He is now on the character select screen and in Random.' : '🔓 The Yapper is already unlocked — nice rematch!') : (r.how === 'TIME' ? 'He talked until the clock ran out. ' : 'He talked you into the ground. ') + 'Press Retry to fight him again.';
+      const B = bossDef(g.config.boss), nm = CHARS[B.id].name, nx = BOSSES[B.n]; // UPDATE 09: texts for every boss
+      $('#resTitle').textContent = r.bossWin ? `BOSS ${B.n} DEFEATED!` : 'DEFEAT';
+      $('#resSub').textContent = r.bossWin
+        ? (r.unlockNew ? `🔓 ${nm.toUpperCase()} UNLOCKED as a playable character (normal PvP stats) — now on the character select screen and in Random.` + (nx ? ` Boss ${nx.n}: ${CHARS[nx.id].name} is now open in Boss Battle!` : ' You have beaten every boss!') : `${nm} is already unlocked — nice rematch!`)
+        : (B.legacy ? (r.how === 'TIME' ? 'He talked until the clock ran out. ' : 'He talked you into the ground. ') : (r.how === 'TIME' ? 'Time ran out — bosses can only be beaten by knockout. ' : `${nm} wins this round. `)) + 'Press Retry to try again.';
       if (r.bossWin) SFX.play('unlock');
     }
     $('#resUnlock').style.display = boss && r.bossWin && r.unlockNew ? '' : 'none';
-    if (boss && r.bossWin && r.unlockNew) { const cv = $('#resUnlock canvas'); this.drawPortrait(cv, 'yapper', 120); }
+    if (boss && r.bossWin && r.unlockNew) { const B = bossDef(g.config.boss); const cv = $('#resUnlock canvas'); this.drawPortrait(cv, B.id, 120); $('#resUnlock span').textContent = `🔓 ${CHARS[B.id].name.toUpperCase()} UNLOCKED!`; $('#resUnlock').classList.remove('pop'); void $('#resUnlock').offsetWidth; $('#resUnlock').classList.add('pop'); }
     const L = $('#resList'); L.innerHTML = '';
     for (const f of g.fighters) {
       if (f.summon) continue;
