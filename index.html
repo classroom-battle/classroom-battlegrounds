@@ -199,6 +199,20 @@ h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance}
 .keys div{background:var(--card2);border-radius:12px;padding:10px 12px}
 kbd{background:#120a24;border-radius:6px;padding:1px 7px;font:700 13px "Baloo 2",monospace;border-bottom:2px solid #000}
 .note{font-size:14px;opacity:.85}
+/* School Coins (Phase 1) */
+.scrow{display:flex;justify-content:flex-end;margin:0 0 4px}
+.scpill{display:inline-flex;align-items:center;gap:7px;background:#120a24;border:2px solid rgba(255,210,63,.55);border-radius:999px;padding:3px 14px 3px 4px;font-weight:800;font-size:clamp(15px,2.6vmin,20px);line-height:1;box-shadow:0 3px 0 #0b0618;white-space:nowrap;max-width:100%}
+.scpill .scicon{width:1.6em;height:1.6em;flex:none}
+.scpill .scbal{color:var(--gold);font-variant-numeric:tabular-nums}
+.scpill span{opacity:.8;font-size:.8em}
+.rescoins{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;margin:2px auto 10px;padding:6px 14px;border-radius:14px;background:#120a24;max-width:100%;font-size:15px}
+.rescoins .scicon{width:26px;height:26px;flex:none}
+.rescoins b{color:var(--gold);font-size:20px}
+.rescoins span{opacity:.85}
+.rescoins.none{opacity:.75}
+.rescoins.pop{animation:scpop .5s ease-out}
+@keyframes scpop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.rescoins.pop{animation:none}}
 </style>
 </head>
 <body>
@@ -216,6 +230,7 @@ kbd{background:#120a24;border-radius:6px;padding:1px 7px;font:700 13px "Baloo 2"
 <!-- MAIN MENU -->
 <section class="screen on" id="scr-main">
   <div class="panel">
+    <div class="scrow"><div class="scpill" role="status" title="School Coins — earned by playing"><b class="scbal">0</b><span>SC</span></div></div>
     <h1 class="logo">CLASSROOM<br>BATTLEGROUNDS<small>2D PHYSICS FIGHTING ARENA</small></h1>
     <p class="sub">Five classmates. Fifteen ridiculous skills. One classroom.</p>
     <div class="menu">
@@ -388,6 +403,7 @@ kbd{background:#120a24;border-radius:6px;padding:1px 7px;font:700 13px "Baloo 2"
   <div class="panel card" style="max-width:640px;text-align:center">
     <h2 class="logo" id="resTitle" style="font-size:clamp(34px,7vmin,64px)"></h2>
     <p class="sub" id="resSub"></p>
+    <div id="resCoins" class="rescoins" role="status" style="display:none"></div>
     <div id="resUnlock" style="display:none"><canvas width="120" height="120"></canvas><span>🔓 THE YAPPER UNLOCKED!</span></div>
     <div class="results" id="resList"></div>
     <div class="row">
@@ -402,24 +418,25 @@ kbd{background:#120a24;border-radius:6px;padding:1px 7px;font:700 13px "Baloo 2"
 <div id="rotate">Turn your phone sideways to fight ↻</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="core.js?v=20261203b"></script>
-<script src="perf.js?v=20261203b"></script>
-<script src="audio.js?v=20261203b"></script>
-<script src="input.js?v=20261203b"></script>
-<script src="fx.js?v=20261203b"></script>
-<script src="render.js?v=20261203b"></script>
-<script src="arenas.js?v=20261203b"></script>
-<script src="fighter.js?v=20261203b"></script>
-<script src="characters.js?v=20261203b"></script>
-<script src="bot.js?v=20261203b"></script>
-<script src="newchars.js?v=20261203b"></script>
-<script src="footballer.js?v=20261203b"></script>
-<script src="update06.js?v=20261203b"></script>
-<script src="boss.js?v=20261203b"></script>
-<script src="teachers_art.js?v=20261203b"></script>
-<script src="bosses.js?v=20261203b"></script>
-<script src="net.js?v=20261203b"></script>
-<script src="game.js?v=20261203b"></script>
-<script src="ui.js?v=20261203b"></script>
+<script src="core.js?v=20261203c"></script>
+<script src="perf.js?v=20261203c"></script>
+<script src="audio.js?v=20261203c"></script>
+<script src="input.js?v=20261203c"></script>
+<script src="fx.js?v=20261203c"></script>
+<script src="render.js?v=20261203c"></script>
+<script src="arenas.js?v=20261203c"></script>
+<script src="fighter.js?v=20261203c"></script>
+<script src="characters.js?v=20261203c"></script>
+<script src="bot.js?v=20261203c"></script>
+<script src="newchars.js?v=20261203c"></script>
+<script src="footballer.js?v=20261203c"></script>
+<script src="update06.js?v=20261203c"></script>
+<script src="boss.js?v=20261203c"></script>
+<script src="teachers_art.js?v=20261203c"></script>
+<script src="bosses.js?v=20261203c"></script>
+<script src="net.js?v=20261203c"></script>
+<script src="game.js?v=20261203c"></script>
+<script src="ui.js?v=20261203c"></script>
+<script src="coins.js?v=20261203c"></script>
 </body>
 </html>
