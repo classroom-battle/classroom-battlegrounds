@@ -4,21 +4,21 @@
 // character untouched (a skin is Object.create(original) with colour overrides).
 
 // ---------------- product catalog ----------------
-// price: whole number of School Coins, or null = price not decided yet → cannot be bought.
+// price: whole number of School Coins (approved: skins 300, emotes 200, victory animations 500), or null = not for sale yet.
 const SHOP_ITEMS = [
   { id: 'skin_minipi_bunny', cat: 'skins', char: 'minipi', name: 'Bunny Boy', price: 300 },
   { id: 'skin_omelette_og', cat: 'skins', char: 'omelette', name: 'OG Skin', price: 300 },
   { id: 'skin_conductor_maestro', cat: 'skins', char: 'conductor', name: 'The Music Conductor', price: 300 },
   { id: 'skin_tuff_boxer', cat: 'skins', char: 'tuff', name: 'Tuff Boxer', price: 300 },
   { id: 'skin_kung_teppabut', cat: 'skins', char: 'kung', name: 'Teppabut Kung', price: 300 },
-  { id: 'emote_wave', cat: 'emotes', name: 'Wave Hello', price: null },
-  { id: 'emote_flower', cat: 'emotes', name: 'Happy Flower', price: null },
-  { id: 'emote_angel', cat: 'emotes', name: 'Angel Flight', price: null },
-  { id: 'emote_wai', cat: 'emotes', name: 'Wai', price: null },
-  { id: 'emote_liedown', cat: 'emotes', name: 'Lie Down', price: null },
-  { id: 'victory_crematorium', cat: 'victory', name: 'Crematorium Farewell', price: null },
-  { id: 'victory_dance', cat: 'victory', name: 'Celebration Dance', price: null },
-  { id: 'victory_fartbomb', cat: 'victory', name: 'Fart Bomb Celebration', price: null }
+  { id: 'emote_wave', cat: 'emotes', name: 'Wave Hello', price: 200 },
+  { id: 'emote_flower', cat: 'emotes', name: 'Happy Flower', price: 200 },
+  { id: 'emote_angel', cat: 'emotes', name: 'Angel Flight', price: 200 },
+  { id: 'emote_wai', cat: 'emotes', name: 'Wai', price: 200 },
+  { id: 'emote_liedown', cat: 'emotes', name: 'Lie Down', price: 200 },
+  { id: 'victory_crematorium', cat: 'victory', name: 'Crematorium Farewell', price: 500 },
+  { id: 'victory_dance', cat: 'victory', name: 'Celebration Dance', price: 500 },
+  { id: 'victory_fartbomb', cat: 'victory', name: 'Fart Bomb Celebration', price: 500 }
 ];
 const SHOP_BY_ID = Object.fromEntries(SHOP_ITEMS.map(i => [i.id, i]));
 
