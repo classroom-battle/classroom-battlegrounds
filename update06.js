@@ -350,11 +350,22 @@ class CottonBall extends Entity {
   }
 }
 // Love's spinning-top aura: swirl lines around him while he spins (purely visual, follows the owner).
+// Love's Spinning Top: where in the spin we are, from the move's own frame counter.
+// Returns null outside the spin (before the wind-up ends or after the last turn).
+// n = turn index (0..TURNS-1), f = frame within the turn, p = 0..1 progress, c = cos of the turn angle.
+function spinTurn(f) {
+  const a = f.atk; if (!a || a.key !== 's3' || f.ch.id !== 'love' || f.state !== 'attack') return null;
+  const m = f.ch.moves.s3, s = a.t - m.startup;
+  if (s < 0 || s >= m.TURN * m.TURNS) return null;
+  const n = Math.floor(s / m.TURN), fr = s - n * m.TURN, p = fr / m.TURN;
+  return { n, f: fr, p, c: Math.cos(p * Math.PI * 2) };
+}
 class SpinAura extends Entity {
   constructor(owner) { super(owner); this.x = owner.x; this.y = owner.y; }
-  update(g) { const o = this.owner; this.t++; if (o.atk !== this.atkRef || !o.alive) { this.dead = true; return; } this.x = o.x; this.y = o.y; }
+  update(g) { const o = this.owner; this.t++; if (o.atk !== this.atkRef || !o.alive || (o.atk && o.atk.t > o.ch.moves.s3.startup && !spinTurn(o))) { this.dead = true; return; } this.x = o.x; this.y = o.y; const sp = spinTurn(o); this.ph = sp ? sp.n + sp.p : 0; }
   draw(ctx) {
-    const a = this.t * 0.6;
+    if (this.owner && (this.owner.atk !== this.atkRef || !this.owner.alive) && !G.netGuest) return; // move already over: never draw a stale ring
+    const a = (this.ph || 0) * Math.PI * 2;
     ctx.strokeStyle = 'rgba(255,95,162,.75)'; ctx.lineWidth = 4;
     for (let i = 0; i < 3; i++) { const yy = this.y - 40 - i * 34; ctx.beginPath(); ctx.ellipse(this.x, yy, 46 - i * 6, 9, 0, a + i, a + i + 3.6); ctx.stroke(); }
     ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2;
@@ -658,33 +669,42 @@ defChar({
       pose: (f, t) => t < 6 ? pose({ hy: 14, lean: 10, ffx: 18, bfx: -18 }) : pose({ ik: 0, fl1: 90, fl2: 92, bl1: -30, bl2: -60, fa1: 120, fa2: 150, ba1: -110, ba2: -90, lean: -4 })
     },
     s3: {
-      name: 'Spinning Top', desc: 'Turns into a human spinning top for 5 s. Steer with left/right (he drifts forward on his own), jump while spinning, and bump into opponents for damage (max 3 hits per opponent, with a gap). Press Dodge to stop early. A hit knocks him out of it.',
+      name: 'Spinning Top', desc: 'Turns into a human spinning top for exactly 3 full turns (about 1.8 s). Steer with left/right (he drifts forward on his own), jump while spinning, and bump into opponents for damage: each opponent can be hit once per turn (3 hits max). After the third turn he stops at once. Press Dodge to stop early. A hit knocks him out of it.',
       cd: 13, startup: 8, active: 0, recovery: 12, custom: true, sfx: 'spin', friction: 1,
       ai: { min: 60, max: 360, dy: 120 },
-      begin(f, g) { f.atk.data = { hits: {} }; g.entities.push(new SpinAura(f)); },
+      // One shared clock for the animation, the hit checks and the end of the move: the spin
+      // runs on sim frames (fixed 60 Hz step, so render frame rate doesn't matter) and lasts
+      // exactly TURNS turns of TURN frames each. Everything below reads spinTurn().
+      TURN: 36, TURNS: 3,
+      begin(f, g) { f.atk.data = { hits: {}, face: f.facing }; g.entities.push(new SpinAura(f)); },
       tick(f, g, t) {
-        const d = f.atk.data, c = f.ctrl;
+        const d = f.atk.data, c = f.ctrl, m = f.ch.moves.s3;
         if (t < 8) { f.vx *= 0.7; return; }
-        if (t >= 308 || (t > 20 && c.buffered('dodge'))) { if (c.buffered('dodge')) c.consume('dodge'); f.atk.done = true; f.facing = d.face || f.facing; return; }
-        if (t === 8) d.face = f.facing;
+        const spin = spinTurn(f);
+        if (!spin || (t > 20 && c.buffered('dodge'))) { // 3rd turn finished (or Dodge): stop right now, no more hits
+          if (c.buffered('dodge')) c.consume('dodge');
+          f.atk.done = true; f.facing = d.face || f.facing; f.vx *= 0.4; return;
+        }
         const dir = Math.abs(c.mx) > 0.15 ? sign(c.mx) : 0;
         if (dir) d.face = dir;
         const sp = 8 * f.speedMul(), want = (dir || d.face) * (dir ? sp : 3.5);
         f.vx = approach(f.vx, want, 0.7);
         if (c.buffered('jump') && f.grounded) { c.consume('jump'); f.vy = -12.5 * f.jumpMul(); f.grounded = false; SFX.play('jump'); }
-        f.facing = (Math.floor(t / 4) % 2) ? 1 : -1; // the body whirls round
-        if (t % 40 === 8) SFX.play('spin');
+        f.facing = spin.c >= 0 ? d.face : -d.face; // body faces front/back with the turn
+        if (spin.f === 0) SFX.play('spin');
         if (t % 6 === 0) FX.dust(f.x, f.y, 1, 0.5);
+        d.turn = spin.n + 1;
         for (const e of f.enemies(g)) {
           if (!e.alive || Math.abs(e.x - f.x) > 58 + e.ch.hurtW / 2 || e.y < f.y - 150 || e.y - e.height > f.y) continue;
-          const rec = d.hits[e.id] || (d.hits[e.id] = { n: 0, last: -99 });
-          if (rec.n >= 3 || t - rec.last < 30) continue;
+          const rec = d.hits[e.id] || (d.hits[e.id] = { n: 0, turn: -1 });
+          if (rec.n >= m.TURNS || rec.turn === spin.n) continue; // once per opponent per turn
           const kdir = sign(e.x - f.x) || d.face;
           const r = Combat.hit(f, e, { cat: 'multi', dmg: 5, kind: 'hit', kb: [7, 4], stun: 16, power: 4, color: '#ff5fa2', sfx: 'punch_love', dir: kdir }, f.x, g);
-          if (r !== 'miss') { rec.n++; rec.last = t; if (r === 'hit') f.atk.confirmed = true; }
+          if (r !== 'miss') { rec.n++; rec.turn = spin.n; if (r === 'hit') f.atk.confirmed = true; }
         }
       },
       end(f) { if (f.atk && f.atk.data.face) f.facing = f.atk.data.face; },
+      cancel(f) { if (f.atk && f.atk.data.face) f.facing = f.atk.data.face; },
       pose: (f, t) => t < 8 ? pose({ hy: 10, lean: -6, fa1: 60, ba1: 60 }) : pose({ fa1: 92, fa2: 95, ba1: 92, ba2: 95, lean: 0, hy: 4, ffx: 6, bfx: -6, head: Math.sin(t) * 6 })
     }
   },

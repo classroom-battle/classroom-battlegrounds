@@ -530,7 +530,12 @@ class Fighter {
     const jig = this.hitstop > 0 && this.flash > 0 ? rand(-3, 3) : 0;
     if (this.inv > 0 && this.state !== 'knockdown' && FRAME % 6 < 3 && this.state !== 'dodge') ctx.globalAlpha = 0.55;
     if (this.state === 'attack' && this.atk && this.atk.data && this.atk.data.ball) this.handPos = { x: this.x, y: this.y - 60 }; // drawn as a ball by its RollAura
-    else this.drawAt(ctx, this.x + jig, this.y, this.pose, this.facing, this.rot);
+    else {
+      // Love's Spinning Top: draw the body actually turning (width follows the turn angle), from the same clock the hits use
+      const sp = typeof spinTurn === 'function' ? spinTurn(this) : null;
+      const vf = sp ? (this.atk.data.face || this.facing) * (sp.c >= 0 ? 1 : -1) * Math.max(0.16, Math.abs(sp.c)) : this.facing;
+      this.drawAt(ctx, this.x + jig, this.y, this.pose, vf, this.rot);
+    }
     ctx.globalAlpha = 1;
     // sweaty-hand debuff: dripping drops + sweat icon
     if (this.sweat > 0) {
