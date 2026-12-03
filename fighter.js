@@ -578,7 +578,9 @@ class Fighter {
     }
     if (ghost) ctx.globalAlpha *= 0.5;
     const k = this.bodyScale(); if (k !== 1) ctx.scale(k, k); // MamyPoko transformation / boss: bigger body
-    const info = drawBody(ctx, this.ch, P, { team: this.team, expr: ghost ? 'normal' : this.expr, hatOff: this.hatOff > 0, big: this.big > 0, talk: this.talkT > 0 });
+    const o = { team: this.team, expr: ghost ? 'normal' : this.expr, hatOff: this.hatOff > 0, big: this.big > 0, talk: this.talkT > 0 };
+    if (this._dx) { if (this._dx.back) o.back = this._dx.back; if (this._dx.handProp) o.handProp = this._dx.handProp; } // SHOP: emote props (drawing only)
+    const info = drawBody(ctx, this.skin && typeof skinnedChar === 'function' ? skinnedChar(this.ch, this.skin) : this.ch, P, o); // SHOP: skins change the clothes only
     ctx.restore();
     if (!ghost) this.handPos = info.hand ? { x: x + info.hand.x * facing * k, y: y + info.hand.y * k } : { x, y: y - 90 };
   }

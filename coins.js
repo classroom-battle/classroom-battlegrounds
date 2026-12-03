@@ -51,7 +51,7 @@ const Coins = (() => {
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const rid = n => { let s = ''; const c = 'abcdefghijkmnpqrstuvwxyz23456789'; const r = (window.crypto && crypto.getRandomValues) ? crypto.getRandomValues(new Uint8Array(n)) : Array.from({ length: n }, () => Math.random() * 256 | 0); for (const b of r) s += c[b % c.length]; return s; };
   const sum = o => { const s = JSON.stringify([o.pid, o.bal, o.claims.length, o.earned]); let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
-  const fresh = () => ({ v: VERSION, pid: 'p_' + rid(12), created: Date.now(), bal: 0, earned: 0, spent: 0, claims: [], hist: [], daily: { day: today(), n: 0, opp: {}, boss: {} }, missions: {}, achievements: {} });
+  const fresh = () => ({ v: VERSION, pid: 'p_' + rid(12), created: Date.now(), bal: 0, earned: 0, spent: 0, claims: [], hist: [], daily: { day: today(), n: 0, opp: {}, boss: {} }, missions: {}, achievements: {}, inv: { skins: {}, emotes: {}, victory: {} }, equip: { skins: {}, emotes: [], victory: null } });
   const clean = o => { // repair anything missing/invalid instead of throwing the data away
     if (!o || typeof o !== 'object' || typeof o.pid !== 'string') return null;
     o.bal = Number.isFinite(o.bal) ? Math.max(0, Math.min(MAX_BAL, Math.floor(o.bal))) : 0;
@@ -60,6 +60,10 @@ const Coins = (() => {
     if (!o.daily || typeof o.daily !== 'object') o.daily = { day: today(), n: 0, opp: {}, boss: {} };
     o.daily.opp = o.daily.opp || {}; o.daily.boss = o.daily.boss || {}; o.daily.n = o.daily.n | 0;
     o.missions = o.missions || {}; o.achievements = o.achievements || {};
+    // SHOP: inventory (owned items, kept forever) + what is equipped
+    const inv = o.inv && typeof o.inv === 'object' ? o.inv : {}; o.inv = { skins: inv.skins || {}, emotes: inv.emotes || {}, victory: inv.victory || {} };
+    const eq = o.equip && typeof o.equip === 'object' ? o.equip : {};
+    o.equip = { skins: eq.skins && typeof eq.skins === 'object' ? eq.skins : {}, emotes: Array.isArray(eq.emotes) ? eq.emotes.filter(x => typeof x === 'string') : [], victory: typeof eq.victory === 'string' ? eq.victory : null };
     return o;
   };
   const read = k => { try { const raw = localStorage.getItem(k); if (!raw) return { none: true }; const o = JSON.parse(raw); return { o: clean(o), ok: o && o.sum === sum(clean(o) || fresh()) }; } catch (e) { return { bad: true }; } };
@@ -209,6 +213,54 @@ const Coins = (() => {
     return res;
   }
 
+  // ---------------- SHOP: inventory + purchases (uses this same save, so coins and items change together) ----------------
+  let CATALOG = {}; // id -> { id, cat, price, char? } — registered by cosmetics.js
+  let buying = false;
+  const owns = id => { if (!D) load(); const it = CATALOG[id]; return !!(it && D.inv[it.cat] && D.inv[it.cat][id]); };
+  function checkBuy(id) {
+    if (!D) load();
+    const it = typeof id === 'string' && Object.prototype.hasOwnProperty.call(CATALOG, id) ? CATALOG[id] : null;
+    if (!it) return { ok: false, code: 'invalid', why: 'Unknown item.' };
+    if (owns(id)) return { ok: false, code: 'owned', why: 'You already own this.' };
+    if (!Number.isInteger(it.price) || it.price <= 0) return { ok: false, code: 'noprice', why: 'Price not set yet — coming soon.' };
+    if (D.bal < it.price) return { ok: false, code: 'poor', why: 'Not enough School Coins (need ' + format(it.price - D.bal) + ' more).' };
+    return { ok: true, item: it };
+  }
+  function buy(id) {
+    if (buying) return { ok: false, code: 'busy', why: 'Purchase already in progress.' }; // double-click guard
+    buying = true;
+    try {
+      sync(); // another tab may have bought/spent since: always decide on the latest save
+      const c = checkBuy(id); if (!c.ok) return c;
+      const it = c.item, claim = 'buy:' + id;
+      if (D.claims.includes(claim)) return { ok: false, code: 'owned', why: 'You already own this.' };
+      D.bal -= it.price; D.spent += it.price;
+      if (D.bal < 0) { D.bal += it.price; D.spent -= it.price; return { ok: false, code: 'poor', why: 'Not enough School Coins.' }; }
+      D.inv[it.cat][id] = Date.now();
+      record(claim, { id: claim, type: 'buy', amt: -it.price, t: Date.now(), info: it.cat });
+      save(); emit();
+      return { ok: true, balance: D.bal, item: it };
+    } finally { buying = false; }
+  }
+  // equip/unequip: skins (one per character), emotes (any owned ones), victory animation (one or none)
+  function equip(id, on = true) {
+    sync();
+    const it = CATALOG[id]; if (!it) return { ok: false, why: 'Unknown item.' };
+    if (on && !owns(id)) return { ok: false, why: 'Buy it first.' };
+    const E = D.equip;
+    if (it.cat === 'skins') { if (on) E.skins[it.char] = id; else if (E.skins[it.char] === id) delete E.skins[it.char]; }
+    else if (it.cat === 'emotes') { E.emotes = E.emotes.filter(x => x !== id); if (on) E.emotes.push(id); }
+    else if (it.cat === 'victory') { if (on) E.victory = id; else if (E.victory === id) E.victory = null; }
+    save(); emit();
+    return { ok: true };
+  }
+  const isEquipped = id => { if (!D) load(); const it = CATALOG[id]; if (!it) return false; const E = D.equip;
+    return it.cat === 'skins' ? E.skins[it.char] === id : it.cat === 'emotes' ? E.emotes.includes(id) : E.victory === id; };
+  // only owned items ever count as equipped (protects against an edited save)
+  const equippedSkin = charId => { if (!D) load(); const id = D.equip.skins[charId]; return id && owns(id) && CATALOG[id].char === charId ? id : null; };
+  const equippedEmotes = () => { if (!D) load(); return D.equip.emotes.filter(owns); };
+  const equippedVictory = () => { if (!D) load(); return D.equip.victory && owns(D.equip.victory) ? D.equip.victory : null; };
+
   // ---------------- UI ----------------
   const ICON = '<svg class="scicon" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#a87d00"/><circle cx="16" cy="15" r="14" fill="#ffd23f"/><circle cx="16" cy="15" r="10.5" fill="none" stroke="#e0a800" stroke-width="2"/>' +
     '<path d="M9 12.2 16 9l7 3.2-7 3.2z" fill="#1a1030"/><path d="M11.4 13.6v3.4c0 1.3 2.1 2.4 4.6 2.4s4.6-1.1 4.6-2.4v-3.4L16 15.8z" fill="#1a1030"/><path d="M22.4 12.6v4.2" stroke="#1a1030" stroke-width="1.3"/><circle cx="22.4" cy="17.4" r="1" fill="#1a1030"/></svg>';
@@ -236,7 +288,8 @@ const Coins = (() => {
     window.addEventListener('storage', e => { if (e.key === KEY) { sync(); render(); } });
   }
 
-  return { REWARDS, BOSS_REWARD, RULES, load, save, balance, format, add, spend, grant, validate, isClaimed, onChange: f => subs.push(f),
+  return { setCatalog: c => { CATALOG = c; }, owns, checkBuy, buy, equip, isEquipped, equippedSkin, equippedEmotes, equippedVictory,
+    REWARDS, BOSS_REWARD, RULES, load, save, balance, format, add, spend, grant, validate, isClaimed, onChange: f => subs.push(f),
     beginMatch, onMatchEnd, newMatchId, current: () => cur, playerId: () => (D || load()).pid, data: () => (D || load()), init, render, renderResult, ICON };
 })();
 
@@ -258,7 +311,7 @@ const Coins = (() => {
   const mc = Net.matchConfig.bind(Net);
   Net.matchConfig = function () { const c = mc(); c.mid = Coins.newMatchId(); c.slots.forEach((s, i) => { const L = this.lobby.slots[i]; if (s.kind === 'host') s.cid = Coins.playerId(); else if (L && L.cid) s.cid = L.cid; }); return c; };
   const hello = Net.sayHello.bind(Net);
-  Net.sayHello = function () { if (this.main) this.main.send({ t: 'hello', v: NET_VERSION, pid: this.pid, char: this.myChar, cid: Coins.playerId() }); else hello(); };
+  Net.sayHello = function () { if (this.main) this.main.send({ t: 'hello', v: NET_VERSION, pid: this.pid, char: this.myChar, cid: Coins.playerId(), cos: typeof Cosmetics !== 'undefined' ? Cosmetics.netCos() : undefined }); else hello(); };
   const onMain = Net.hostOnMain.bind(Net);
   Net.hostOnMain = function (m) { onMain(m); if (m && m.t === 'hello' && m.cid && this.lobby) { const s = this.lobby.slots.find(s => s.pid === m.pid); if (s && typeof m.cid === 'string' && m.cid.length < 40) s.cid = m.cid; } };
   window.addEventListener('load', () => Coins.init());

@@ -166,7 +166,7 @@ const Net = {
   pickChar(c) {
     if (!this.lobby || !CHARS[c]) return;
     if (this.role === 'host') { this.lobby.slots[0].char = c; this.broadcastLobby(); }
-    else if (this.main) { this.main.send({ t: 'pick', pid: this.pid, char: c }); this.myChar = c; }
+    else if (this.main) { this.main.send({ t: 'pick', pid: this.pid, char: c, cos: typeof Cosmetics !== 'undefined' ? Cosmetics.netCos() : undefined }); this.myChar = c; }
   },
   humans() { return this.lobby ? this.lobby.slots.filter(s => s.kind === 'host' || s.kind === 'guest').length : 0; },
   startMatch() {
@@ -205,7 +205,7 @@ const Net = {
         f.comboShow.n, r1(f.comboShow.dmg), f.comboShow.t, f.grounded ? 1 : 0, f.dodgeDir || 0,
         a ? [a.key, a.m === f.ch.airPunch ? -1 : a.step, a.t, primitives(a.data)] : 0,
         r1(f.stats.dmg), f.stats.maxCombo, f.tag, f.ch.id, f.team, f.maxHp, f.sweat, f.summon ? 1 : 0,
-        [f.cotton, f.dizzy, f.burn, f.saluteT, f.big, r1(f.shield), f.hatOff, f.talkSlow, f.frozeT | 0, f.auraT | 0]];
+        [f.cotton, f.dizzy, f.burn, f.saluteT, f.big, r1(f.shield), f.hatOff, f.talkSlow, f.frozeT | 0, f.auraT | 0, f.emId | 0, f.emT | 0]];
     });
     const E = [];
     const K = ENTITY_KINDS();
@@ -303,7 +303,7 @@ const Net = {
       }
       if (!f) return;
       if (d[31]) f.maxHp = d[31]; f.sweat = d[32] || 0;
-      if (d[34]) [f.cotton, f.dizzy, f.burn, f.saluteT, f.big, f.shield, f.hatOff, f.talkSlow, f.frozeT, f.auraT] = d[34];
+      if (d[34]) [f.cotton, f.dizzy, f.burn, f.saluteT, f.big, f.shield, f.hatOff, f.talkSlow, f.frozeT, f.auraT, f.emId, f.emT] = d[34];
       f.netBase = { x: d[0], y: d[1], vx: d[2], vy: d[3], frame: FRAME };
       if (Math.abs(f.x - d[0]) > 250 || Math.abs(f.y - d[1]) > 250) { f.x = d[0]; f.y = d[1]; } // big jumps snap
       f.vx = d[2]; f.vy = d[3]; f.facing = d[4];

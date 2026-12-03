@@ -397,6 +397,9 @@ function drawBody(ctx, ch, P, o = {}) {
     fl = legAnglesIK(4, hipY, P.ffx, -P.ffy, SKEL.th, SKEL.sh);
     bl = legAnglesIK(-4, hipY, P.bfx, -P.bfy, SKEL.th, SKEL.sh);
   } else { fl = [P.fl1, P.fl2]; bl = [P.bl1, P.bl2]; }
+  // SHOP: cosmetic extras behind the body (skin tail, emote wings) — drawing only
+  if (ch.backAcc) ch.backAcc(ctx, bw, hipY, shx, shy, lean);
+  if (o.back) o.back(ctx, ch, bw, hipY, shx, shy, lean);
 
   const drawLeg = (x, a) => {
     const shortsC = o.big && ch.diaper ? '#f7fbff' : ch.shorts || UNIFORM.shorts;
@@ -439,6 +442,7 @@ function drawBody(ctx, ch, P, o = {}) {
     if (front && P.paddle > 0.3) drawPaddle(ctx, r.ex, r.ey, a2);
     if (!front && ch.ladle) drawLadle(ctx, r.ex, r.ey, a2);
     if (ch.handProp) ch.handProp(ctx, r.ex, r.ey, a2, P, front); // UPDATE 09: teachers' props (laptop, book, globe, box, spear)
+    if (o.handProp) o.handProp(ctx, r.ex, r.ey, a2, front); // SHOP: emote props (flower)
     if (front && fs > 1.2) { ctx.fillStyle = 'rgba(255,80,40,.35)'; ctx.beginPath(); ctx.arc(r.ex, r.ey, 7.5 * fs + 6, 0, 7); ctx.fill(); }
     return r;
   };
@@ -497,6 +501,7 @@ function drawBody(ctx, ch, P, o = {}) {
   ctx.fillStyle = ch.shorts || UNIFORM.shorts; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.moveTo(-bw * 0.46, hipY + 2); ctx.lineTo(bw * 0.48, hipY + 2); ctx.lineTo(bw * 0.42, hipY + 16); ctx.lineTo(-bw * 0.42, hipY + 16); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
+  if (ch.hipAcc) ch.hipAcc(ctx, bw, hipY); // SHOP: skin details on the shorts/trousers
   drawLeg(4, fl);
   if (ch.skirt) drawSkirt(ctx, ch, bw, hipY, fl, bl); // UPDATE 09: long Thai sarong (pha sin) over both legs
   // head
@@ -506,6 +511,7 @@ function drawBody(ctx, ch, P, o = {}) {
   ctx.strokeStyle = skin; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(shx, shy); ctx.lineTo(hx, hy + R * 0.5); ctx.stroke();
   ctx.save(); ctx.translate(hx, hy); ctx.rotate(((P.head || 0) + (P.lean || 0) * 0.4) * D2R);
   HEAD_OPT = o; drawHead(ctx, ch.id, R, o.expr || 'normal'); HEAD_OPT = {};
+  if (ch.headAcc) ch.headAcc(ctx, R); // SHOP: skin headwear drawn on top (the face itself is never changed)
   ctx.restore();
   const hand = drawArm(true, P.fa1, P.fa2);
   ctx.restore();

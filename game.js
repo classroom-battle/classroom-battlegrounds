@@ -178,8 +178,9 @@ const G = {
         }
         const won = this.result.winTeam === this.human().team;
         SFX.play(this.config.local2p ? 'victory' : won ? 'victory' : 'defeat');
+        if (typeof Cosmetics !== 'undefined' && !this.netGuest) Cosmetics.pickVictory(this); // SHOP: the winner's victory animation (drawing only)
       }
-      if (this.phaseT === 170) { this.phase = 'result'; UI.showResult(this); }
+      if (this.phaseT === (this.result.va ? 70 + this.result.va.len + 20 : 170)) { this.phase = 'result'; UI.showResult(this); }
     }
     if (Net.active && Net.role === 'host') Net.hostAfterStep();
   },
@@ -315,6 +316,7 @@ const G = {
     const tags = this._tags || (this._tags = []); tags.length = 0;
     for (const f of fs) {
       if (f.state === 'ko' && f.grounded) continue;
+      if (this.result && this.result.va && (this.phase === 'ko' || this.phase === 'result') && this.phaseT > 70) continue; // SHOP: no name tags while a victory animation moves the fighters
       const y = f.y - f.height - 26 - (f.ch.hatH && !(f.ch.guard && f.hatOff > 0) ? f.ch.hatH : 0) + (f.state === 'knockdown' ? f.height - 30 : 0); // tall hats (chef's toque, Yangzi's plume) push the tag up
       tags.push({ f, x: f.x, y, w: 0 });
     }
@@ -449,7 +451,7 @@ const G = {
       const n = 3 - Math.floor(this.phaseT / 45);
       this.banner(ctx, VW / 2, VH * 0.42, n > 0 ? String(n) : 'FIGHT!', n > 0 ? '#fff' : '#ffd23f', 110, (this.phaseT % 45) / 45);
     } else if (this.phase === 'fight' && this.phaseT < 40) this.banner(ctx, VW / 2, VH * 0.42, 'FIGHT!', '#ffd23f', 110, this.phaseT / 40);
-    else if (this.phase === 'ko' && this.result) {
+    else if (this.phase === 'ko' && this.result && !(this.result.va && this.phaseT > 80)) { // SHOP: the K.O. banner clears for a victory animation
       this.banner(ctx, VW / 2, VH * 0.4, this.result.how === 'TIME' ? 'TIME!' : 'K.O.!', '#ff4d5e', 120, Math.min(1, this.phaseT / 30) * 0.3);
     }
     ctx.restore();
